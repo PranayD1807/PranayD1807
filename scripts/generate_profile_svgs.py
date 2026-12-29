@@ -315,17 +315,19 @@ def chamfer_path(x: float, y: float, w: float, h: float, cut: float = 14) -> str
 
 def compute_rank(total_commits: int, stars: int, prs: int, streak_longest: int) -> tuple[str, str]:
     score = total_commits * 0.4 + stars * 15 + prs * 8 + streak_longest * 4
-    if score >= 1500:
+    if score >= 6000:
         return "RADIANT", "#F5C451"
-    if score >= 900:
+    if score >= 4000:
         return "IMMORTAL", "#FF4655"
-    if score >= 550:
+    if score >= 2500:
         return "ASCENDANT", "#1CE8D0"
-    if score >= 300:
+    if score >= 1500:
         return "DIAMOND", "#A78BFA"
-    if score >= 150:
+    if score >= 750:
         return "PLATINUM", "#38BDF8"
-    return "GOLD", "#D97706"
+    if score >= 300:
+        return "GOLD", "#D97706"
+    return "SILVER", "#CBD5E1"
 
 
 def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
