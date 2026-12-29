@@ -1,0 +1,53 @@
+name: Generate Profile Assets
+
+on:
+  schedule:
+    # every 12 hours
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate Valorant-themed profile SVGs
+        run: python3 scripts/generate_profile_svgs.py --out dist
+        env:
+          # Optional: add a fine-grained/classic PAT as METRICS_TOKEN to include private repo commits
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Valorant-themed contribution snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: PranayD1807
+          outputs: |
+            dist/github-contribution-grid-snake.svg?color_snake=%23FF4655&color_dots=%23DFD9CE,%239CE0D6,%233FB8AA,%23009688,%23005B52&color_dot_border=%23ECE8E1
+            dist/github-contribution-grid-snake-dark.svg?color_snake=%23FF4655&color_dots=%2315202B,%230D4A4C,%230B807D,%2300BFA9,%2300F0D5&color_dot_border=%230F1923
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish SVGs to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          keep_history: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
