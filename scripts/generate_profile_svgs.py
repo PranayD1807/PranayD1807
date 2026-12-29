@@ -518,7 +518,7 @@ def fetch_leetcode_data(username: str, use_demo: bool = False) -> dict[str, Any]
         res = http_post_json(
             "https://leetcode.com/graphql",
             {"query": query, "variables": {"username": username}},
-            {"Content-Type": "application/json", "Referer": f"https://leetcode.com/{username}/", "User-Agent": "Mozilla/5.0"},
+            {"Content-Type": "application/json", "Referer": f"https://leetcode.com/u/{username}/", "User-Agent": "Mozilla/5.0"},
         )
         data = res.get("data") or {}
         mu = data.get("matchedUser")
@@ -545,15 +545,15 @@ def fetch_leetcode_data(username: str, use_demo: bool = False) -> dict[str, Any]
 def demo_leetcode_data() -> dict[str, Any]:
     return {
         "username": LEETCODE_USERNAME,
-        "ranking": 0,
-        "solved_all": 185,
-        "total_all": 3400,
-        "easy": 82,
-        "easy_total": 850,
-        "medium": 88,
-        "medium_total": 1780,
-        "hard": 15,
-        "hard_total": 770,
+        "ranking": 252376,
+        "solved_all": 470,
+        "total_all": 4156,
+        "easy": 171,
+        "easy_total": 983,
+        "medium": 262,
+        "medium_total": 2168,
+        "hard": 37,
+        "hard_total": 1005,
     }
 
 
@@ -1058,6 +1058,7 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
             f'<text x="{bx}" y="116" font-family="{FONT_MONO}" font-size="9" fill="{t["muted"]}">{round(solved * 100 / max(total, 1), 1)}% CLEARED</text>'
         )
 
+    rank_suffix = f" · RANK #{fmt_num(lc['ranking'])}" if lc["ranking"] > 0 else ""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="The Range LeetCode Stats">
   <defs>
     <style>
@@ -1069,7 +1070,7 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
   <rect x="2" y="2" width="{w - 4}" height="{h - 4}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
   <rect x="2" y="2" width="{w - 4}" height="3" fill="{t['teal']}"/>
   <text x="24" y="30" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['teal']}">// THE RANGE · PRACTICE TARGET</text>
-  <text x="{w - 24}" y="30" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{t['muted']}">LEETCODE / {esc(lc['username'])}</text>
+  <text x="{w - 24}" y="30" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{t['muted']}">LC/{esc(lc['username'])}{esc(rank_suffix)}</text>
 
   <g transform="translate(106, 92)">
     <circle r="48" fill="none" stroke="{t['border_soft']}" stroke-width="1"/>
