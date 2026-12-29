@@ -302,32 +302,29 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
     )
 
 
-def spike_graphic(cx: float, cy: float, accent: str, teal: str, dark_body: str) -> str:
-    """Unmistakable stylized Valorant Spike silhouette with animated pulse rings."""
+def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
+    """Exact in-game Valorant Spike HUD emblem (diamond brackets + hex core + corner triangles)."""
     return f"""
   <g transform="translate({cx}, {cy})">
-    <!-- Concentric detonation pulse rings -->
-    <circle r="34" fill="none" stroke="{accent}" stroke-width="1.4" class="spike-ring-1"/>
-    <circle r="24" fill="none" stroke="{teal}" stroke-width="1.2" opacity="0.55" class="spike-ring-2"/>
-    <circle r="44" fill="none" stroke="{accent}" stroke-width="0.9" stroke-dasharray="3 6" opacity="0.45"/>
+    <!-- Detonation pulse rings -->
+    <circle r="38" fill="none" stroke="{accent}" stroke-width="1.3" class="spike-ring-1"/>
+    <circle r="28" fill="none" stroke="{teal}" stroke-width="1.1" opacity="0.6" class="spike-ring-2"/>
 
-    <!-- Ground shadow / base tripod plate -->
-    <ellipse cx="0" cy="24" rx="22" ry="5" fill="{dark_body}" opacity="0.55"/>
-    <polygon points="-20,22 -11,8 11,8 20,22" fill="{dark_body}" stroke="{teal}" stroke-width="1.2"/>
+    <!-- 4 corner triangles -->
+    <polygon points="-32,-32 -18,-28 -28,-18" fill="{teal}" opacity="0.78"/>
+    <polygon points="32,-32 18,-28 28,-18" fill="{teal}" opacity="0.78"/>
+    <polygon points="-32,32 -18,28 -28,18" fill="{teal}" opacity="0.78"/>
+    <polygon points="32,32 18,28 28,18" fill="{teal}" opacity="0.78"/>
 
-    <!-- Side containment blades -->
-    <polygon points="-14,10 -22,-6 -9,-10 -6,8" fill="{dark_body}" stroke="{teal}" stroke-width="1.3"/>
-    <polygon points="14,10 22,-6 9,-10 6,8" fill="{dark_body}" stroke="{teal}" stroke-width="1.3"/>
+    <!-- 4 outer diamond chevrons -->
+    <polygon points="0,-32 15,-17 10,-12 0,-22 -10,-12 -15,-17" fill="#F1EFEA"/>
+    <polygon points="0,32 15,17 10,12 0,22 -10,12 -15,17" fill="#F1EFEA"/>
+    <polygon points="-32,0 -17,-15 -12,-10 -22,0 -12,10 -17,15" fill="#F1EFEA"/>
+    <polygon points="32,0 17,-15 12,-10 22,0 12,10 17,15" fill="#F1EFEA"/>
 
-    <!-- Central radiant core crystal -->
-    <polygon points="0,-24 9,-4 0,10 -9,-4" fill="{accent}" class="spike-core"/>
-    <polygon points="0,-20 5,-4 0,6 -5,-4" fill="#FFFFFF" opacity="0.32"/>
-
-    <!-- Crown prongs -->
-    <line x1="0" y1="-32" x2="0" y2="-23" stroke="{accent}" stroke-width="2.2"/>
-    <circle cy="-33" r="2.8" fill="{accent}" class="spike-core"/>
-    <line x1="-11" y1="-22" x2="-7" y2="-13" stroke="{teal}" stroke-width="1.5"/>
-    <line x1="11" y1="-22" x2="7" y2="-13" stroke="{teal}" stroke-width="1.5"/>
+    <!-- Central pulsing hexagon Spike core -->
+    <polygon points="0,-14 12,-7 12,7 0,14 -12,7 -12,-7" fill="none" stroke="{accent}" stroke-width="4.5" class="spike-core"/>
+    <circle r="3.5" fill="{accent}" class="spike-core"/>
   </g>
 """
 
@@ -604,8 +601,11 @@ def gen_hero(t: dict[str, str]) -> str:
             f'style="animation: roleCycle {dur:.1f}s linear {i * 3.6:.1f}s infinite;">{esc(line)}</text>'
         )
 
-    # Vertical Agent Card on the right
+    # Vertical Agent Card on the right (perfectly centered inner canvas)
     cx, cy, cw, ch = 602, 20, 212, 228
+    strip_w = 26
+    inner_cx = cx + strip_w + (cw - strip_w) / 2  # 721.0 exact horizontal center
+    inner_cy = cy + (ch - 44) / 2                 # 112.0 exact vertical center above nameplate
     card_p = chamfer_path(cx, cy, cw, ch, cut=16)
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(DISPLAY_NAME)}">
@@ -660,30 +660,30 @@ def gen_hero(t: dict[str, str]) -> str:
   <!-- Right: Stylized Valorant Player / Agent Card -->
   <path d="{card_p}" fill="url(#agentBg-{mode})" stroke="{t['accent']}" stroke-width="1.6"/>
   <g clip-path="url(#agent-clip-{mode})">
-    <!-- Subtle sweeping radar -->
-    <g transform="translate({cx + cw / 2}, {cy + 98})">
-      <circle r="76" fill="none" stroke="#2DD4BF" stroke-width="0.8" opacity="0.22"/>
+    <!-- Subtle sweeping radar centered at inner_cx, inner_cy -->
+    <g transform="translate({inner_cx}, {inner_cy})">
+      <circle r="72" fill="none" stroke="#2DD4BF" stroke-width="0.9" opacity="0.22"/>
       <circle r="50" fill="none" stroke="#FF4655" stroke-width="1" stroke-dasharray="6 5" opacity="0.4"/>
-      <path d="M 0,0 L 0,-76 A 76,76 0 0 1 54,-54 Z" fill="#2DD4BF" opacity="0.12" class="radar"/>
+      <path d="M 0,0 L 0,-72 A 72,72 0 0 1 51,-51 Z" fill="#2DD4BF" opacity="0.13" class="radar"/>
     </g>
-    <!-- Vertical side callsign strip (signature Valorant card detail) -->
-    <rect x="{cx}" y="{cy}" width="26" height="{ch}" fill="#FF4655"/>
-    <text x="{cx + 17}" y="{cy + 168}" transform="rotate(-90 {cx + 17} {cy + 168})" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="4" fill="#FFFFFF">{esc(CALLSIGN)} // {AGENT_NO}</text>
+    <!-- Vertical side callsign strip centered vertically -->
+    <rect x="{cx}" y="{cy}" width="{strip_w}" height="{ch}" fill="#FF4655"/>
+    <text x="{cx + strip_w / 2}" y="{cy + ch / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 {cx + strip_w / 2} {cy + ch / 2})" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="3.6" fill="#FFFFFF">{esc(CALLSIGN)} // {AGENT_NO}</text>
 
-    <!-- Official Valorant Sentinel role emblem -->
-    <g transform="translate({cx + 118}, {cy + 94})">
-      <circle r="54" fill="#FF4655" opacity="0.08"/>
-      <circle r="46" fill="none" stroke="#2DD4BF" stroke-width="1" opacity="0.4"/>
-      <image href="{sentinel_emblem_uri()}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
+    <!-- Official Valorant Sentinel role emblem centered at inner_cx, inner_cy -->
+    <g transform="translate({inner_cx}, {inner_cy})">
+      <circle r="44" fill="#FF4655" opacity="0.08"/>
+      <circle r="38" fill="none" stroke="#2DD4BF" stroke-width="1" opacity="0.45"/>
+      <image href="{sentinel_emblem_uri()}" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
     <!-- Horizontal scan line inside Agent Card -->
-    <rect x="{cx + 26}" y="{cy}" width="{cw - 26}" height="2" fill="#2DD4BF" opacity="0.8" style="animation: scanBar 4.5s ease-in-out infinite;"/>
+    <rect x="{cx + strip_w}" y="{cy}" width="{cw - strip_w}" height="2" fill="#2DD4BF" opacity="0.8" style="animation: scanBar 4.5s ease-in-out infinite;"/>
 
-    <!-- Bottom nameplate bar -->
-    <rect x="{cx + 26}" y="{cy + ch - 42}" width="{cw - 26}" height="42" fill="#0B1218" opacity="0.92"/>
-    <text x="{cx + 118}" y="{cy + ch - 23}" text-anchor="middle" font-family="{FONT_SANS}" font-size="13" font-weight="900" letter-spacing="2.2" fill="#F1EFEA">{esc(CALLSIGN)}</text>
-    <text x="{cx + 118}" y="{cy + ch - 9}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="1.6" fill="#2DD4BF">{AGENT_ROLE}</text>
+    <!-- Bottom nameplate bar centered at inner_cx -->
+    <rect x="{cx + strip_w}" y="{cy + ch - 44}" width="{cw - strip_w}" height="44" fill="#0B1218" opacity="0.94"/>
+    <text x="{inner_cx}" y="{cy + ch - 23}" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="2.2" fill="#F1EFEA">{esc(CALLSIGN)}</text>
+    <text x="{inner_cx}" y="{cy + ch - 9}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1.6" fill="#2DD4BF">{AGENT_ROLE}</text>
   </g>
 </svg>"""
 
@@ -823,7 +823,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   {"".join(row_svgs)}
   <line x1="24" y1="244" x2="494" y2="244" stroke="{t['border']}" stroke-width="1"/>
   <text x="24" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">TOTAL CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
-  <image href="{rank_icon_uri(rank_name)}" x="372" y="246" width="16" height="16" preserveAspectRatio="xMidYMid meet"/>
+  <image href="{rank_icon_uri(rank_name)}" x="{480 - len(rank_name) * 7.5 - 64}" y="246" width="16" height="16" preserveAspectRatio="xMidYMid meet"/>
   <text x="480" y="258" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" fill="{rank_color}">RANK: {esc(rank_name)}</text>
 
   <!-- Right: Iconic Planted SPIKE panel -->
@@ -831,7 +831,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <text x="{sx + 20}" y="{sy + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="#FF4655">SPIKE PLANTED</text>
   <text x="{sx + sw - 18}" y="{sy + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="#2DD4BF">ACTIVE</text>
 
-  {spike_graphic(sx + sw / 2, sy + 100, "#FF4655", "#2DD4BF", "#0B1218")}
+  {spike_graphic(sx + sw / 2, sy + 94, "#FF4655", "#2DD4BF")}
 
   <line x1="{sx + 24}" y1="{sy + 150}" x2="{sx + sw - 24}" y2="{sy + 150}" stroke="#253647" stroke-width="1"/>
   <text x="{sx + sw / 2}" y="{sy + 184}" text-anchor="middle" font-family="{FONT_SANS}" font-size="30" font-weight="900" fill="#F1EFEA">{gh['current_streak']}d</text>
@@ -915,34 +915,38 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         ("FOLLOW", fmt_num(gh["followers"]), *tier(gh["followers"], (10, 25, 75, 200))),
     ]
 
-    # Pyramid positions (1 top, 2 middle, 3 bottom) like Valorant Act Rank!
-    coords = [(206, 76), (132, 138), (280, 138), (68, 202), (206, 202), (344, 202)]
+    # Balanced 3x2 Act-Rank medal cards filling the full 412x248 panel evenly
+    cw, ch = 122, 92
+    gap_x, gap_y = 11, 12
+    sx, sy = 12, 46
     items = []
-    for (label, val, tier_name, color), (cx, cy) in zip(badges, coords):
-        d = f"{cx},{cy - 34} {cx + 38},{cy} {cx},{cy + 34} {cx - 38},{cy}"
-        di = f"{cx},{cy - 26} {cx + 28},{cy} {cx},{cy + 26} {cx - 28},{cy}"
-        cls = ' class="crest-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
+    for idx, (label, val, tier_name, color) in enumerate(badges):
+        ci = idx % 3
+        ri = idx // 3
+        bx = sx + ci * (cw + gap_x)
+        by = sy + ri * (ch + gap_y)
+        bp = chamfer_path(bx, by, cw, ch, cut=10)
+        cx = bx + cw / 2
         r_uri = rank_icon_uri(tier_name)
+        cls = ' class="crest-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
         items.append(
-            f'<polygon points="{d}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.5"/>'
-            f'<polygon points="{di}" fill="{color}" fill-opacity="0.12"{cls}/>'
-            f'<image href="{r_uri}" x="{cx - 14}" y="{cy - 24}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
-            f'<text x="{cx}" y="{cy + 11}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{cx}" y="{cy + 21}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.2" font-weight="800" letter-spacing="0.5" fill="{color}">{esc(label)}</text>'
+            f'<path d="{bp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.1"/>'
+            f'<rect x="{bx}" y="{by + ch - 3}" width="{cw - 10}" height="3" fill="{color}"{cls}/>'
+            f'<image href="{r_uri}" x="{cx - 17}" y="{by + 10}" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{cx}" y="{by + 61}" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{cx}" y="{by + 76}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="{color}">{esc(label)}</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Act Rank Milestones">
   <defs>
     <style>
-      @keyframes crestGlow {{ 0%, 100% {{ fill-opacity: 0.14; }} 50% {{ fill-opacity: 0.36; }} }}
-      .crest-glow {{ animation: crestGlow 2.4s ease-in-out infinite; }}
+      @keyframes crestGlow {{ 0%, 100% {{ opacity: 0.6; }} 50% {{ opacity: 1; }} }}
+      .crest-glow {{ animation: crestGlow 2.2s ease-in-out infinite; }}
     </style>
   </defs>
-  <text x="12" y="24" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// ACT RANK</text>
-  <line x1="120" y1="20" x2="320" y2="20" stroke="{t['border']}" stroke-width="1" stroke-dasharray="3 4"/>
-  <text x="{w - 12}" y="24" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">MEDALS</text>
-  <!-- Subtle pyramid frame lines -->
-  <polygon points="206,36 392,238 20,238" fill="none" stroke="{t['border_soft']}" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="12" y="24" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// ACT RANK · MEDALS</text>
+  <line x1="170" y1="20" x2="340" y2="20" stroke="{t['border']}" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="{w - 12}" y="24" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">CAREER</text>
   {"".join(items)}
 </svg>"""
 
