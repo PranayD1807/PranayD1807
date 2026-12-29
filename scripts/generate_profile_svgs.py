@@ -867,7 +867,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     frame_outer = "#475569" if mode == "dark" else "#94A3B8"
     frame_inner = "#16202C" if mode == "dark" else "#E2E8F0"
     wing_col = "#CBD5E1" if mode == "dark" else "#334155"
-    tcx, ty = 154.0, 68.0
+    tcx, ty = 160.0, 68.0
     side = 200.0
     th_eq = side * math.sqrt(3) / 2.0  # 173.205
     tri_outer = f"{tcx:.1f},{ty:.1f} {tcx + side / 2:.1f},{ty + th_eq:.1f} {tcx - side / 2:.1f},{ty + th_eq:.1f}"
@@ -995,10 +995,10 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <rect x="2" y="50" width="60" height="2.5" fill="{t['accent']}"/>
   <rect x="776" y="50" width="60" height="2.5" fill="{overall_col}"/>
 
-  <!-- Left: Official Valorant Act-Rank Level 5 border (transparent center) + center crest -->
+  <!-- Left: Official Valorant Act-Rank Level 5 border (transparent center) + pixel-centered crest -->
   <g>
     <image href="{act_rank_border_uri()}" x="{bx:.1f}" y="{by:.1f}" width="{bs:.1f}" height="{bs:.1f}" preserveAspectRatio="xMidYMid meet"/>
-    <image href="{rank_icon_uri(overall_name)}" x="{tcx - 32:.1f}" y="138" width="64" height="64" preserveAspectRatio="xMidYMid meet" class="tri-rim"/>
+    <image href="{rank_icon_uri(overall_name)}" x="{tcx - 29:.1f}" y="{by + bs * 0.615 - 29:.1f}" width="58" height="58" preserveAspectRatio="xMidYMid meet" class="tri-rim"/>
     <text x="{tcx:.1f}" y="261" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" letter-spacing="2" fill="{overall_col}">{esc(overall_name)}</text>
     <text x="{tcx:.1f}" y="274" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.2" font-weight="700" letter-spacing="1.4" fill="{t['muted']}">OVERALL TIER</text>
   </g>
