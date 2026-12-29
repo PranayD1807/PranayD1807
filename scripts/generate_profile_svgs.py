@@ -327,29 +327,24 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
     )
 
 
-def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
-    """Actual planted Valorant Spike render + wiki-accurate closing white sphere & black blast."""
+def spike_graphic(cx: float, cy: float, accent: str, teal: str, is_light: bool = False) -> str:
+    """Actual planted Valorant Spike render + wiki-accurate closing sphere & blast."""
+    ring_col = "#0F1923" if is_light else "#ECE8E1"
     return f"""
   <g transform="translate({cx}, {cy})">
-    <!-- 3D Isometric blast-radius / audio warning ring beneath the Spike feet -->
     <g transform="translate(0, 38) scale(1, 0.30)">
-      <circle r="56" fill="none" stroke="{teal}" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.45"/>
+      <circle r="56" fill="none" stroke="{teal}" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.5"/>
       <circle r="46" fill="none" stroke="{accent}" stroke-width="2.2" class="det-wave-1"/>
     </g>
 
-    <!-- Soft ambient cyan/crimson ground glow -->
     <ellipse cx="0" cy="36" rx="28" ry="8" fill="{teal}" opacity="0.22"/>
+    <circle cy="-2" r="46" fill="none" stroke="{ring_col}" stroke-width="1.8" class="closing-sphere"/>
 
-    <!-- Closing white warning sphere (final 7-second phase) -->
-    <circle cy="-2" r="46" fill="none" stroke="#ECE8E1" stroke-width="1.8" class="closing-sphere"/>
-
-    <!-- Actual transparent Valorant Spike render -->
     <g class="spike-float">
       <image href="{spike_icon_uri()}" x="-32" y="-50" width="64" height="96" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <!-- Expanding black detonation sphere with crisp crimson edge rim -->
-    <circle cy="-2" r="44" fill="#05080C" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
+    <circle cy="-2" r="44" fill="#0F1923" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
   </g>
 """
 
@@ -872,18 +867,18 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <text x="2" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
   <text x="500" y="258" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{t['muted']}">INCL. PRIVATE</text>
 
-  <path d="{sp}" fill="{t['ink_panel']}" stroke="#FF4655" stroke-width="1.5"/>
-  <text x="{sx + 20}" y="{sy + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="#FF4655">CODING STREAK</text>
-  <text x="{sx + sw - 18}" y="{sy + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{'#1CE8D0' if gh['current_streak'] > 0 else '#94A3B8'}">{'ACTIVE' if gh['current_streak'] > 0 else 'STANDBY'}</text>
-  {spike_graphic(sx + sw / 2, sy + 94, "#FF4655", "#1CE8D0")}
-  <line x1="{sx + 24}" y1="{sy + 150}" x2="{sx + sw - 24}" y2="{sy + 150}" stroke="#253647" stroke-width="1"/>
-  <text x="{sx + sw / 2}" y="{sy + 184}" text-anchor="middle" font-family="{FONT_SANS}" font-size="30" font-weight="900" fill="#ECE8E1">{gh['current_streak']}d</text>
-  <text x="{sx + sw / 2}" y="{sy + 201}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.6" fill="#FF4655">CURRENT STREAK</text>
-  <text x="{sx + sw / 2}" y="{sy + 216}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="600" fill="#94A3B8">BEST: {gh['longest_streak']} DAYS</text>
+  <path d="{sp}" fill="{t['surface']}" stroke="{t['accent']}" stroke-width="1.5"/>
+  <text x="{sx + 20}" y="{sy + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">CODING STREAK</text>
+  <text x="{sx + sw - 18}" y="{sy + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['teal'] if gh['current_streak'] > 0 else t['muted']}">{'ACTIVE' if gh['current_streak'] > 0 else 'STANDBY'}</text>
+  {spike_graphic(sx + sw / 2, sy + 94, t['accent'], t['teal'], is_light=(t['mode'] == 'light'))}
+  <line x1="{sx + 24}" y1="{sy + 150}" x2="{sx + sw - 24}" y2="{sy + 150}" stroke="{t['border']}" stroke-width="1"/>
+  <text x="{sx + sw / 2}" y="{sy + 184}" text-anchor="middle" font-family="{FONT_SANS}" font-size="30" font-weight="900" fill="{t['text']}">{gh['current_streak']}d</text>
+  <text x="{sx + sw / 2}" y="{sy + 201}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.6" fill="{t['accent']}">CURRENT STREAK</text>
+  <text x="{sx + sw / 2}" y="{sy + 216}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="600" fill="{t['muted']}">BEST: {gh['longest_streak']} DAYS</text>
   <!-- Halfway-checkpoint progress bar (nod to Spike 3.5s/7s defuse bar) -->
-  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w}" height="3" fill="#253647"/>
-  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w * streak_ratio:.1f}" height="3" fill="#1CE8D0"/>
-  <line x1="{sx + 24 + streak_bar_w / 2}" y1="{sy + 219}" x2="{sx + 24 + streak_bar_w / 2}" y2="{sy + 226}" stroke="#ECE8E1" stroke-width="1.4"/>
+  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w}" height="3" fill="{t['bar_track']}"/>
+  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w * streak_ratio:.1f}" height="3" fill="{t['teal']}"/>
+  <line x1="{sx + 24 + streak_bar_w / 2}" y1="{sy + 219}" x2="{sx + 24 + streak_bar_w / 2}" y2="{sy + 226}" stroke="{t['text']}" stroke-width="1.4"/>
 </svg>"""
 
 
