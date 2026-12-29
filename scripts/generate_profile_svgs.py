@@ -21,6 +21,7 @@ LeetCode stats using only the Python standard library.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import html
 import json
@@ -187,6 +188,29 @@ FONT_MONO = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberat
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# Local Valorant Game Assets (embedded as base64 so SVGs are 100% self-contained)
+# ---------------------------------------------------------------------------
+ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+
+
+def load_asset_data_uri(rel_path: str) -> str:
+    p = ASSETS_DIR / rel_path
+    if not p.exists():
+        return ""
+    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
+
+
+def sentinel_emblem_uri() -> str:
+    return load_asset_data_uri("sentinel.png")
+
+
+def rank_icon_uri(rank_name: str) -> str:
+    slug = rank_name.strip().lower().split()[0]
+    return load_asset_data_uri(f"ranks/{slug}.png")
 
 
 def esc(val: Any) -> str:
@@ -646,16 +670,11 @@ def gen_hero(t: dict[str, str]) -> str:
     <rect x="{cx}" y="{cy}" width="26" height="{ch}" fill="#FF4655"/>
     <text x="{cx + 17}" y="{cy + 168}" transform="rotate(-90 {cx + 17} {cy + 168})" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="4" fill="#FFFFFF">{esc(CALLSIGN)} // {AGENT_NO}</text>
 
-    <!-- Geometric Agent Silhouette / Emblem -->
-    <g transform="translate({cx + 118}, {cy + 106})">
-      <!-- Head/hood geometric prism -->
-      <polygon points="0,-44 26,-16 18,16 -18,16 -26,-16" fill="#0B1218" stroke="#F1EFEA" stroke-width="1.6"/>
-      <polygon points="0,-32 16,-12 0,6 -16,-12" fill="#FF4655" opacity="0.9"/>
-      <!-- Glowing visor slit -->
-      <rect x="-14" y="-14" width="28" height="3.5" fill="#2DD4BF"/>
-      <!-- Shoulders / tactical collar -->
-      <polygon points="-44,58 -24,22 24,22 44,58" fill="#0B1218" stroke="#2DD4BF" stroke-width="1.4"/>
-      <polygon points="-10,22 10,22 0,46" fill="#FF4655"/>
+    <!-- Official Valorant Sentinel role emblem -->
+    <g transform="translate({cx + 118}, {cy + 94})">
+      <circle r="54" fill="#FF4655" opacity="0.08"/>
+      <circle r="46" fill="none" stroke="#2DD4BF" stroke-width="1" opacity="0.4"/>
+      <image href="{sentinel_emblem_uri()}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
     <!-- Horizontal scan line inside Agent Card -->
@@ -808,6 +827,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   {"".join(row_svgs)}
   <line x1="24" y1="244" x2="494" y2="244" stroke="{t['border']}" stroke-width="1"/>
   <text x="24" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">TOTAL CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
+  <image href="{rank_icon_uri(rank_name)}" x="372" y="246" width="16" height="16" preserveAspectRatio="xMidYMid meet"/>
   <text x="480" y="258" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" fill="{rank_color}">RANK: {esc(rank_name)}</text>
 
   <!-- Right: Iconic Planted SPIKE panel -->
@@ -906,11 +926,13 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         d = f"{cx},{cy - 34} {cx + 38},{cy} {cx},{cy + 34} {cx - 38},{cy}"
         di = f"{cx},{cy - 26} {cx + 28},{cy} {cx},{cy + 26} {cx - 28},{cy}"
         cls = ' class="crest-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
+        r_uri = rank_icon_uri(tier_name)
         items.append(
             f'<polygon points="{d}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.5"/>'
-            f'<polygon points="{di}" fill="{color}" fill-opacity="0.16"{cls}/>'
-            f'<text x="{cx}" y="{cy + 2}" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{cx}" y="{cy + 14}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7" font-weight="800" letter-spacing="0.6" fill="{color}">{esc(label)}</text>'
+            f'<polygon points="{di}" fill="{color}" fill-opacity="0.12"{cls}/>'
+            f'<image href="{r_uri}" x="{cx - 14}" y="{cy - 24}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{cx}" y="{cy + 11}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{cx}" y="{cy + 21}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.2" font-weight="800" letter-spacing="0.5" fill="{color}">{esc(label)}</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Act Rank Milestones">
