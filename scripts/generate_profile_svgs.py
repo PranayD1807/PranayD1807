@@ -137,23 +137,23 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "light": {
         "mode": "light",
-        "bg": "#F9F8F5",
+        "bg": "#F4F1EC",
         "surface": "#FFFFFF",
-        "surface_alt": "#F1EFEA",
-        "header_bg": "#0F1923",
-        "border": "#DDD8CE",
-        "border_soft": "#E9E5DC",
+        "surface_alt": "#EAE5DC",
+        "header_bg": "#E7E2D9",
+        "border": "#CCC5B9",
+        "border_soft": "#E0DAD0",
         "text": "#0F1923",
         "muted": "#475569",
-        "accent": "#E11D48",
-        "teal": "#0D9488",
+        "accent": "#D62839",
+        "teal": "#0F766E",
         "gold": "#B45309",
         "silver": "#475569",
         "bronze": "#9A4A21",
-        "green": "#059669",
-        "amber": "#D97706",
-        "red_bar": "#E11D48",
-        "bar_track": "#E4E0D8",
+        "green": "#047857",
+        "amber": "#B45309",
+        "red_bar": "#D62839",
+        "bar_track": "#DFD9CE",
         "ink_panel": "#0F1923",
         "ink_text": "#ECE8E1",
         "key_bg": "#0F1923",
@@ -873,10 +873,10 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
       @keyframes xpPop {{ from {{ opacity: 0; transform: scaleY(0.2); }} to {{ opacity: 1; transform: scaleY(1); }} }}
     </style>
   </defs>
-  <polygon points="0,0 {w - 20},0 {w},20 {w},42 0,42" fill="{t['ink_panel']}"/>
+  <polygon points="0,0 {w - 20},0 {w},20 {w},42 0,42" fill="{t['header_bg']}"/>
   <rect x="0" y="39" width="96" height="3" fill="{t['gold']}"/>
-  <text x="18" y="26" font-family="{FONT_MONO}" font-size="10.5" font-weight="900" letter-spacing="1.6" fill="{t['ink_text']}">TOP LANGUAGES</text>
-  <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1" fill="#F5C451">BY CODEBASE %</text>
+  <text x="18" y="26" font-family="{FONT_MONO}" font-size="10.5" font-weight="900" letter-spacing="1.6" fill="{t['text']}">TOP LANGUAGES</text>
+  <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1" fill="{t['gold']}">BY CODEBASE %</text>
 
   <rect x="0" y="42" width="{w}" height="{h - 42}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1"/>
   <text x="20" y="80" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">LANGUAGE SHARE ACROSS OWNED REPOS</text>
@@ -1140,10 +1140,10 @@ def gen_techstack(t: dict[str, str]) -> str:
             px += pw + 7
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Buy Phase Arsenal">
-  <polygon points="0,0 {w - 22},0 {w},22 {w},42 0,42" fill="{t['ink_panel']}"/>
+  <polygon points="0,0 {w - 22},0 {w},22 {w},42 0,42" fill="{t['header_bg']}"/>
   <rect x="0" y="39" width="110" height="3" fill="{t['accent']}"/>
-  <text x="18" y="26" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="2" fill="{t['ink_text']}">TECH STACK // ARSENAL</text>
-  <text x="{w - 26}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="800" letter-spacing="1.2" fill="#1CE8D0">26 TECHNOLOGIES</text>
+  <text x="18" y="26" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="2" fill="{t['text']}">TECH STACK // ARSENAL</text>
+  <text x="{w - 26}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="800" letter-spacing="1.2" fill="{t['teal']}">26 TECHNOLOGIES</text>
   <rect x="0" y="42" width="{w}" height="{h - 42}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1"/>
   {"".join(rows)}
 </svg>"""
