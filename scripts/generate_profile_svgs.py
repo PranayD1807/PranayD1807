@@ -1022,8 +1022,10 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
     <style>
       @keyframes lgBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
       @keyframes xpPop {{ from {{ opacity: 0; transform: scaleY(0.2); }} to {{ opacity: 1; transform: scaleY(1); }} }}
-      @keyframes langGlow {{ 0%, 100% {{ opacity: 0.7; }} 50% {{ opacity: 1; }} }}
+      @keyframes langGlow {{ 0%, 100% {{ opacity: 0.65; }} 50% {{ opacity: 1; }} }}
+      @keyframes barSheen {{ 0% {{ transform: translateX(-140px); opacity: 0; }} 25%, 75% {{ opacity: 0.25; }} 100% {{ transform: translateX({w + 80}px); opacity: 0; }} }}
     </style>
+    <clipPath id="lg-clip-{t['mode']}"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="10"/></clipPath>
   </defs>
   <polygon points="0,0 {w - 20},0 {w},20 {w},42 0,42" fill="{t['header_bg']}"/>
   <rect x="0" y="39" width="110" height="3" fill="{t['gold']}" style="animation: langGlow 2.8s ease-in-out infinite;"/>
@@ -1032,6 +1034,9 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
 
   <rect x="0" y="42" width="{w}" height="{h - 42}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1"/>
   {"".join(segs)}
+  <g clip-path="url(#lg-clip-{t['mode']})">
+    <rect x="0" y="{bar_y}" width="110" height="10" fill="#FFFFFF" style="animation: barSheen 5.5s ease-in-out infinite;"/>
+  </g>
   {"".join(rows)}
 </svg>"""
 
@@ -1210,7 +1215,7 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
         site_col = t["accent"] if i == 0 else t["teal"]
         bar_w = max(40.0, (r["commits"] / max_c) * 260)
         name = r["name"] if len(r["name"]) <= 28 else r["name"][:26] + ".."
-        dot_style = ' style="animation: dotPulse 2.4s ease-in-out infinite;"' if i == 0 else ""
+        dot_style = f' style="animation: dotPulse 2.8s ease-in-out {i * 0.45:.2f}s infinite;"'
         rows.append(
             f'<g style="animation: repoSlide 0.55s ease-out {i * 0.1:.2f}s both;">'
             f'<rect x="4" y="{ry}" width="{w - 8}" height="40" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
@@ -1278,8 +1283,10 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
       @keyframes rngArc {{ from {{ stroke-dashoffset: {circ:.1f}; }} to {{ stroke-dashoffset: {offset:.1f}; }} }}
       @keyframes rngBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
       @keyframes aimSpin {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+      @keyframes targetPulse {{ 0%, 100% {{ opacity: 0.08; transform: scale(0.92); }} 50% {{ opacity: 0.22; transform: scale(1.06); }} }}
       .rng-arc {{ animation: rngArc 1.3s ease-out forwards; }}
       .aim-spin {{ transform-box: fill-box; transform-origin: center; animation: aimSpin 18s linear infinite; }}
+      .target-pulse {{ transform-box: fill-box; transform-origin: center; animation: targetPulse 3.2s ease-in-out infinite; }}
     </style>
   </defs>
   <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
@@ -1288,6 +1295,7 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
   <text x="{w - 20}" y="28" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">LC/{esc(lc['username'])}{esc(rank_suffix)}</text>
 
   <g transform="translate(92, 134)">
+    <circle r="34" fill="{t['teal']}" class="target-pulse"/>
     <circle r="60" fill="none" stroke="{t['border_soft']}" stroke-width="1"/>
     <circle r="46" fill="none" stroke="{t['bar_track']}" stroke-width="8"/>
     <circle r="46" fill="none" stroke="{t['teal']}" stroke-width="8" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{offset:.1f}" transform="rotate(-90)" class="rng-arc"/>
@@ -1356,7 +1364,7 @@ def gen_techstack(t: dict[str, str]) -> str:
         rows.append(
             f'<g style="animation: shelfIn 0.55s ease-out {i * 0.09:.2f}s both;">'
             f'<rect x="16" y="{ry}" width="176" height="32" fill="{t["surface_alt"]}"/>'
-            f'<rect x="16" y="{ry}" width="4" height="32" fill="{cat_col}"/>'
+            f'<rect x="16" y="{ry}" width="4" height="32" fill="{cat_col}" style="animation: arsenalGlow 3s ease-in-out {i * 0.5:.2f}s infinite;"/>'
             f'<text x="30" y="{ry + 20}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" fill="{cat_col}">{num}</text>'
             f'<text x="52" y="{ry + 20}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="0.9" fill="{t["text"]}">{esc(cat)}</text>'
         )
@@ -1441,11 +1449,15 @@ def gen_article(t: dict[str, str]) -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Patch Notes Medium Article">
   <defs>
     <clipPath id="art-clip-{t['mode']}"><rect x="0" y="0" width="{w}" height="{h}"/></clipPath>
-    <style>@keyframes ctaPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.78; }} }}</style>
+    <style>
+      @keyframes ctaPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.72; }} }}
+      @keyframes artSheen {{ 0% {{ transform: translateX(-200px); opacity: 0; }} 20%, 80% {{ opacity: 0.12; }} 100% {{ transform: translateX({w + 180}px); opacity: 0; }} }}
+    </style>
   </defs>
   <g clip-path="url(#art-clip-{t['mode']})">
     <rect x="0" y="0" width="{w}" height="{h}" fill="{t['ink_panel']}"/>
     <polygon points="0,0 132,0 100,{h} 0,{h}" fill="#FF4655"/>
+    <polygon points="0,0 110,0 55,{h} -55,{h}" fill="#FFFFFF" style="animation: artSheen 8s ease-in-out infinite;"/>
     <text x="20" y="42" font-family="{FONT_MONO}" font-size="10" font-weight="900" letter-spacing="1.5" fill="#FFFFFF">TECH</text>
     <text x="20" y="64" font-family="{FONT_SANS}" font-size="22" font-weight="900" fill="#FFFFFF">BLOG</text>
     <text x="20" y="84" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="#FCECEE">MEDIUM ↗</text>
