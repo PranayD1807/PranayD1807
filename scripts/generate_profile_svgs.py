@@ -333,10 +333,9 @@ def compute_stat_tiers(gh: dict[str, Any]) -> list[tuple[str, int, str, str, str
 
 
 def compute_rank_from_stats(stats_list: list[tuple[str, int, str, str, str]]) -> tuple[str, str]:
-    """Overall rank is the rounded average tier across all 9 stat milestones."""
-    avg = sum(TIER_ORDER[s[3]] for s in stats_list) / max(len(stats_list), 1)
-    idx = max(0, min(len(TIER_NAMES) - 1, round(avg) - 1))
-    name = TIER_NAMES[idx]
+    """Overall rank is the highest earned tier across all 9 stat milestones (like Valorant Act Rank)."""
+    top = max(TIER_ORDER[s[3]] for s in stats_list)
+    name = TIER_NAMES[top - 1]
     return name, TIER_COLORS[name]
 
 
