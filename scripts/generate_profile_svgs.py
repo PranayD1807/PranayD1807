@@ -838,7 +838,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
   <path d="{sp}" fill="{t['ink_panel']}" stroke="#FF4655" stroke-width="1.5"/>
   <text x="{sx + 20}" y="{sy + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="#FF4655">CODING STREAK</text>
-  <text x="{sx + sw - 18}" y="{sy + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="#1CE8D0">ACTIVE</text>
+  <text x="{sx + sw - 18}" y="{sy + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{'#1CE8D0' if gh['current_streak'] > 0 else '#94A3B8'}">{'ACTIVE' if gh['current_streak'] > 0 else 'STANDBY'}</text>
   {spike_graphic(sx + sw / 2, sy + 94, "#FF4655", "#1CE8D0")}
   <line x1="{sx + 24}" y1="{sy + 150}" x2="{sx + sw - 24}" y2="{sy + 150}" stroke="#253647" stroke-width="1"/>
   <text x="{sx + sw / 2}" y="{sy + 184}" text-anchor="middle" font-family="{FONT_SANS}" font-size="30" font-weight="900" fill="#ECE8E1">{gh['current_streak']}d</text>
