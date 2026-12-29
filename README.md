@@ -80,25 +80,21 @@
 
 <br/><br/>
 
-<!-- 02. LOADOUT + 03. MEDALS -->
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-dark.svg" />
-        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-light.svg" />
-        <img alt="Top Languages" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-dark.svg" width="412" />
-      </picture>
-    </td>
-    <td align="center" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-dark.svg" />
-        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-light.svg" />
-        <img alt="GitHub Milestones" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-dark.svg" width="412" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<!-- 02. TOP LANGUAGES -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-light.svg" />
+  <img alt="Top Languages" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-dark.svg" width="840" />
+</picture>
+
+<br/><br/>
+
+<!-- 03. MILESTONES (ACT RANK PYRAMID) -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-light.svg" />
+  <img alt="GitHub Milestones" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-dark.svg" width="840" />
+</picture>
 
 <br/>
 

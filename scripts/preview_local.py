@@ -79,10 +79,11 @@ PREVIEW_HTML = """<!doctype html>
     </ul>
     <hr />
     <img class="full" data-base="stats" alt="GitHub Stats" />
-    <div class="row">
-      <img data-base="langs" alt="Top Languages" />
-      <img data-base="trophies" alt="Milestones" />
-    </div>
+    <div class="gap"></div>
+    <img class="full" data-base="langs" alt="Top Languages" />
+    <div class="gap"></div>
+    <img class="full" data-base="trophies" alt="Milestones" />
+    <div class="gap"></div>
     <img class="full" data-base="repos" alt="Top Repositories" />
     <div class="row">
       <a href="https://leetcode.com/u/Mellow-XD/" target="_blank"><img data-base="leetcode" alt="LeetCode Stats" /></a>

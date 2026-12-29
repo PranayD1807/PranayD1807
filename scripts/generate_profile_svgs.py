@@ -916,35 +916,38 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 412, 290
+    w, h = 840, 196
     langs = gh["langs"][:6]
 
-    # Segmented overall distribution track (true % shares across top languages)
-    bar_x, bar_y, bar_w = 20, 58, w - 40
+    bar_x, bar_y, bar_w = 20, 56, w - 40
     segs = []
     cur_x = bar_x
     for i, lg in enumerate(langs):
-        sw = max(4.0, (lg["pct"] / 100.0) * bar_w)
+        sw = max(6.0, (lg["pct"] / 100.0) * bar_w)
         if i == len(langs) - 1:
-            sw = max(4.0, bar_x + bar_w - cur_x)
+            sw = max(6.0, bar_x + bar_w - cur_x)
         segs.append(
-            f'<rect x="{cur_x:.1f}" y="{bar_y}" width="{max(2.0, sw - 2):.1f}" height="8" fill="{lg["color"]}" '
+            f'<rect x="{cur_x:.1f}" y="{bar_y}" width="{max(3.0, sw - 2):.1f}" height="10" fill="{lg["color"]}" '
             f'style="animation: xpPop 0.4s ease-out {i * 0.08:.2f}s both;"/>'
         )
         cur_x += sw
 
+    # Spacious 2-column language breakdown inside 840px
     rows = []
     for i, lg in enumerate(langs):
-        ry = 104 + i * 27
-        fw = max(8.0, (lg["pct"] / 100.0) * 168)
+        ci = i // 3
+        ri = i % 3
+        ox = 20 + ci * 412
+        ry = 104 + ri * 32
+        fw = max(8.0, (lg["pct"] / 100.0) * 190)
         rows.append(
-            f'<rect x="18" y="{ry - 11}" width="26" height="14" fill="{t["key_bg"]}" stroke="{lg["color"]}" stroke-width="1"/>'
-            f'<text x="31" y="{ry - 1}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="900" fill="{lg["color"]}">#{i + 1}</text>'
-            f'<text x="52" y="{ry}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["text"]}">{esc(lg["name"])}</text>'
-            f'<rect x="160" y="{ry - 8}" width="168" height="7" fill="{t["bar_track"]}"/>'
-            f'<rect x="160" y="{ry - 8}" width="{fw:.1f}" height="7" fill="{lg["color"]}" '
+            f'<rect x="{ox}" y="{ry - 12}" width="26" height="16" fill="{t["key_bg"]}" stroke="{lg["color"]}" stroke-width="1"/>'
+            f'<text x="{ox + 13}" y="{ry - 1}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="900" fill="{lg["color"]}">#{i + 1}</text>'
+            f'<text x="{ox + 36}" y="{ry}" font-family="{FONT_MONO}" font-size="12.5" font-weight="700" fill="{t["text"]}">{esc(lg["name"])}</text>'
+            f'<rect x="{ox + 142}" y="{ry - 8}" width="190" height="7" fill="{t["bar_track"]}"/>'
+            f'<rect x="{ox + 142}" y="{ry - 8}" width="{fw:.1f}" height="7" fill="{lg["color"]}" '
             f'style="transform-box: fill-box; transform-origin: left center; animation: lgBar 0.9s ease-out {i * 0.1:.2f}s both;"/>'
-            f'<text x="{w - 20}" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" fill="{t["text"]}">{lg["pct"]:.1f}%</text>'
+            f'<text x="{ox + 388}" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" fill="{t["text"]}">{lg["pct"]:.1f}%</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Languages">
@@ -955,12 +958,11 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
     </style>
   </defs>
   <polygon points="0,0 {w - 20},0 {w},20 {w},42 0,42" fill="{t['header_bg']}"/>
-  <rect x="0" y="39" width="96" height="3" fill="{t['gold']}"/>
-  <text x="18" y="26" font-family="{FONT_MONO}" font-size="10.5" font-weight="900" letter-spacing="1.6" fill="{t['text']}">TOP LANGUAGES</text>
-  <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1" fill="{t['gold']}">BY CODEBASE %</text>
+  <rect x="0" y="39" width="110" height="3" fill="{t['gold']}"/>
+  <text x="20" y="26" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="1.8" fill="{t['text']}">TOP LANGUAGES</text>
+  <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['gold']}">BY CODEBASE % ACROSS OWNED REPOS</text>
 
   <rect x="0" y="42" width="{w}" height="{h - 42}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1"/>
-  <text x="20" y="80" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">LANGUAGE SHARE ACROSS OWNED REPOS</text>
   {"".join(segs)}
   {"".join(rows)}
 </svg>"""
@@ -972,7 +974,7 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 412, 290
+    w, h = 840, 384
 
     def tier(val: int, th: tuple[int, int, int, int]) -> tuple[str, str]:
         if val >= th[3]:
@@ -994,28 +996,24 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         ("FOLLOW", fmt_num(gh["followers"]), *tier(gh["followers"], (10, 25, 75, 200))),
     ]
 
-    # Real stats for the 3 inverted ▽ triangles so zero triangles are empty
     years_active = max(1, dt.datetime.now(dt.timezone.utc).year - int(gh.get("since_year", 2021)))
     inv_badges = [
-        ("CONTRIBS", fmt_num(gh["cal_total"]), *tier(gh["cal_total"], (300, 900, 1800, 3500))),
+        ("TOTAL", fmt_num(gh["cal_total"]), *tier(gh["cal_total"], (300, 900, 1800, 3500))),
         ("ISSUES", fmt_num(gh["total_issues"]), *tier(gh["total_issues"], (10, 25, 60, 120))),
         ("YEARS", f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
     ]
 
-    # Exact, clean faceted Valorant Act-Rank pyramid (uniform inset seams, parallel brackets)
     mode = t["mode"]
     overall_name, overall_col = compute_rank(gh["total_commits"], gh["total_stars"], gh["total_prs"], gh["longest_streak"])
     frame_outer = "#475569" if mode == "dark" else "#94A3B8"
     frame_inner = "#1E293B" if mode == "dark" else "#CBD5E1"
     wing_col = "#CBD5E1" if mode == "dark" else "#334155"
 
-    # Helper to shrink any triangle uniformly toward its centroid for clean Valorant-style seams
-    def inset_tri(pts: list[tuple[float, float]], shrink: float = 0.90) -> str:
+    def inset_tri(pts: list[tuple[float, float]], shrink: float = 0.93) -> str:
         mx = sum(p[0] for p in pts) / 3.0
         my = sum(p[1] for p in pts) / 3.0
         return " ".join(f"{mx + (p[0] - mx) * shrink:.1f},{my + (p[1] - my) * shrink:.1f}" for p in pts)
 
-    # Soft tinted glass fills instead of clashing neon borders
     def tier_fill(tier_name: str) -> str:
         if mode == "dark":
             return {
@@ -1033,16 +1031,10 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
             "BRONZE": "#FFEDD5",
         }.get(tier_name, "#E2E8F0")
 
-    inv_badges = [
-        ("TOTAL", fmt_num(gh["cal_total"]), *tier(gh["cal_total"], (300, 900, 1800, 3500))),
-        ("ISSUES", fmt_num(gh["total_issues"]), *tier(gh["total_issues"], (10, 25, 60, 120))),
-        ("YEARS", f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
-    ]
-
-    cx0, top_y = 206.0, 48.0
-    tw, th = 104.0, 64.0
-    half = tw / 2.0  # 52.0
-    # Pyramid outer corners: (206, 48), (362, 240), (50, 240)
+    # Large, super readable Act-Rank pyramid centered at x=420
+    cx0, top_y = 420.0, 56.0
+    tw, th = 148.0, 92.0
+    half = tw / 2.0  # 74.0
     positions = [
         (cx0, top_y),
         (cx0 - half, top_y + th),
@@ -1057,75 +1049,79 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         (cx0 + half, top_y + 2 * th),
     ]
 
-    # Exact outer bevel frame parallel to the pyramid (slope dx/dy = ±156/192 = ±0.8125)
-    # Using exact uniform padding: top=36, left=37, right=375, bottom=248
-    outer_pts = "206,36 376,247 36,247"
-    inner_pts = "206,42 369,243 43,243"
+    # Outer bevel triangle frame wrapping (420, 56), (642, 332), (198, 332)
+    outer_pts = "420,40 658,340 182,340"
+    inner_pts = "420,48 649,335 191,335"
 
-    # Left/right wing brackets mathematically parallel to outer edges (offset 14px outward)
-    slope_len = math.hypot(170.0, 211.0)
-    nx_l, ny_l = -211.0 / slope_len, -170.0 / slope_len  # outward normal of left edge
-    def l_pt(u: float, off: float = 13.0) -> tuple[float, float]:
-        bx = 206.0 + (36.0 - 206.0) * u + nx_l * off
-        by = 36.0 + (247.0 - 36.0) * u + ny_l * off
-        return bx, by
-    def r_pt(u: float, off: float = 13.0) -> tuple[float, float]:
+    slope_len = math.hypot(238.0, 300.0)
+    nx_l, ny_l = -300.0 / slope_len, -238.0 / slope_len
+
+    def l_pt(u: float, off: float = 16.0) -> tuple[float, float]:
+        return 420.0 + (182.0 - 420.0) * u + nx_l * off, 40.0 + (340.0 - 40.0) * u + ny_l * off
+
+    def r_pt(u: float, off: float = 16.0) -> tuple[float, float]:
         bx, by = l_pt(u, off)
-        return 412.0 - bx, by
+        return 840.0 - bx, by
 
     l1, l2, lmid = l_pt(0.28), l_pt(0.72), l_pt(0.50)
     r1, r2, rmid = r_pt(0.28), r_pt(0.72), r_pt(0.50)
-    l_in1, l_in2 = l_pt(0.26, 7.0), l_pt(0.74, 7.0)
-    r_in1, r_in2 = r_pt(0.26, 7.0), r_pt(0.74, 7.0)
+    l_in1, l_in2 = l_pt(0.26, 8.0), l_pt(0.74, 8.0)
+    r_in1, r_in2 = r_pt(0.26, 8.0), r_pt(0.74, 8.0)
 
     tri_elements = []
     for (label, val, tier_name, color), (cx, ty) in zip(badges, positions):
         raw = [(cx, ty), (cx + half, ty + th), (cx - half, ty + th)]
-        poly = inset_tri(raw, 0.92)
-        left_face = inset_tri([(cx, ty), (cx, ty + th), (cx - half, ty + th)], 0.92)
+        poly = inset_tri(raw, 0.93)
+        left_face = inset_tri([(cx, ty), (cx, ty + th), (cx - half, ty + th)], 0.93)
         r_uri = rank_icon_uri(tier_name)
         tri_elements.append(
-            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1" stroke-opacity="0.65"/>'
+            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.72"/>'
             f'<polygon points="{left_face}" fill="#FFFFFF" opacity="{"0.06" if mode == "dark" else "0.35"}"/>'
-            f'<image href="{r_uri}" x="{cx - 10}" y="{ty + 14}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>'
-            f'<text x="{cx}" y="{ty + 46}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{cx}" y="{ty + 56}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.4" font-weight="800" letter-spacing="0.4" fill="{color}">{esc(label)}</text>'
+            f'<image href="{r_uri}" x="{cx - 15}" y="{ty + 20}" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{cx}" y="{ty + 67}" text-anchor="middle" font-family="{FONT_SANS}" font-size="15.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{cx}" y="{ty + 81}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="800" letter-spacing="0.8" fill="{t["text"]}" opacity="0.85">{esc(label)}</text>'
         )
 
     for (label, val, tier_name, color), (ix, iy) in zip(inv_badges, inv_coords):
         raw = [(ix - half, iy), (ix + half, iy), (ix, iy + th)]
-        poly = inset_tri(raw, 0.92)
-        left_face = inset_tri([(ix - half, iy), (ix, iy), (ix, iy + th)], 0.92)
+        poly = inset_tri(raw, 0.93)
+        left_face = inset_tri([(ix - half, iy), (ix, iy), (ix, iy + th)], 0.93)
         r_uri = rank_icon_uri(tier_name)
         tri_elements.append(
-            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1" stroke-opacity="0.65"/>'
+            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.72"/>'
             f'<polygon points="{left_face}" fill="#FFFFFF" opacity="{"0.05" if mode == "dark" else "0.28"}"/>'
-            f'<image href="{r_uri}" x="{ix - 9}" y="{iy + 6}" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>'
-            f'<text x="{ix}" y="{iy + 34}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{ix}" y="{iy + 43}" text-anchor="middle" font-family="{FONT_MONO}" font-size="5.6" font-weight="800" letter-spacing="0.3" fill="{color}">{esc(label)}</text>'
+            f'<image href="{r_uri}" x="{ix - 13}" y="{iy + 8}" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{ix}" y="{iy + 49}" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{ix}" y="{iy + 61}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="800" letter-spacing="0.6" fill="{t["text"]}" opacity="0.85">{esc(label)}</text>'
         )
+
+    # Compact tier color legend in bottom-left corner
+    legend_items = [("RADIANT", t["gold"]), ("IMMORTAL", t["accent"]), ("DIAMOND", t["teal"]), ("SILVER", t["silver"])]
+    legend_svg = "".join(
+        f'<rect x="24" y="{264 + i * 20}" width="10" height="10" fill="{col}"/>'
+        f'<text x="42" y="{273 + i * 20}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="{t["muted"]}">{name}</text>'
+        for i, (name, col) in enumerate(legend_items)
+    )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Act Rank Milestones">
   <rect x="0" y="0" width="{w}" height="{h}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1"/>
-  <text x="16" y="23" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// MILESTONES</text>
-  <text x="{w - 16}" y="23" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" font-weight="700" fill="{t['muted']}">ALL-TIME · INCL. PRIVATE</text>
+  <text x="24" y="28" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="2" fill="{t['accent']}">// MILESTONES</text>
+  <text x="{w - 24}" y="28" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME · INCL. PRIVATE</text>
 
-  <!-- Outer metallic Act-Rank bevel frame -->
-  <line x1="206" y1="26" x2="206" y2="35" stroke="{wing_col}" stroke-width="2" opacity="0.7"/>
-  <polygon points="{outer_pts}" fill="{frame_inner}" stroke="{frame_outer}" stroke-width="1.8"/>
-  <polygon points="{inner_pts}" fill="{t['bg']}" stroke="{overall_col}" stroke-width="0.9" stroke-opacity="0.5"/>
+  <line x1="420" y1="26" x2="420" y2="38" stroke="{wing_col}" stroke-width="2" opacity="0.7"/>
+  <polygon points="{outer_pts}" fill="{frame_inner}" stroke="{frame_outer}" stroke-width="2"/>
+  <polygon points="{inner_pts}" fill="{t['bg']}" stroke="{overall_col}" stroke-width="1" stroke-opacity="0.5"/>
 
-  <!-- Parallel left & right wing brackets with exact midpoint diamonds -->
-  <polyline points="{l_in1[0]:.1f},{l_in1[1]:.1f} {l1[0]:.1f},{l1[1]:.1f} {l2[0]:.1f},{l2[1]:.1f} {l_in2[0]:.1f},{l_in2[1]:.1f}" fill="none" stroke="{wing_col}" stroke-width="2" opacity="0.8"/>
-  <polyline points="{r_in1[0]:.1f},{r_in1[1]:.1f} {r1[0]:.1f},{r1[1]:.1f} {r2[0]:.1f},{r2[1]:.1f} {r_in2[0]:.1f},{r_in2[1]:.1f}" fill="none" stroke="{wing_col}" stroke-width="2" opacity="0.8"/>
-  <polygon points="{lmid[0]:.1f},{lmid[1] - 4:.1f} {lmid[0] + 4:.1f},{lmid[1]:.1f} {lmid[0]:.1f},{lmid[1] + 4:.1f} {lmid[0] - 4:.1f},{lmid[1]:.1f}" fill="{overall_col}"/>
-  <polygon points="{rmid[0]:.1f},{rmid[1] - 4:.1f} {rmid[0] + 4:.1f},{rmid[1]:.1f} {rmid[0]:.1f},{rmid[1] + 4:.1f} {rmid[0] - 4:.1f},{rmid[1]:.1f}" fill="{overall_col}"/>
+  <polyline points="{l_in1[0]:.1f},{l_in1[1]:.1f} {l1[0]:.1f},{l1[1]:.1f} {l2[0]:.1f},{l2[1]:.1f} {l_in2[0]:.1f},{l_in2[1]:.1f}" fill="none" stroke="{wing_col}" stroke-width="2.2" opacity="0.82"/>
+  <polyline points="{r_in1[0]:.1f},{r_in1[1]:.1f} {r1[0]:.1f},{r1[1]:.1f} {r2[0]:.1f},{r2[1]:.1f} {r_in2[0]:.1f},{r_in2[1]:.1f}" fill="none" stroke="{wing_col}" stroke-width="2.2" opacity="0.82"/>
+  <polygon points="{lmid[0]:.1f},{lmid[1] - 5:.1f} {lmid[0] + 5:.1f},{lmid[1]:.1f} {lmid[0]:.1f},{lmid[1] + 5:.1f} {lmid[0] - 5:.1f},{lmid[1]:.1f}" fill="{overall_col}"/>
+  <polygon points="{rmid[0]:.1f},{rmid[1] - 5:.1f} {rmid[0] + 5:.1f},{rmid[1]:.1f} {rmid[0]:.1f},{rmid[1] + 5:.1f} {rmid[0] - 5:.1f},{rmid[1]:.1f}" fill="{overall_col}"/>
 
+  {legend_svg}
   {"".join(tri_elements)}
 
-  <!-- Bottom centered bracket + overall tier readout -->
-  <polyline points="154,249 162,255 250,255 258,249" fill="none" stroke="{wing_col}" stroke-width="1.8" opacity="0.8"/>
-  <text x="206" y="272" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" letter-spacing="2.4" fill="{overall_col}">{esc(overall_name)}</text>
+  <polyline points="356,343 366,350 474,350 484,343" fill="none" stroke="{wing_col}" stroke-width="2" opacity="0.8"/>
+  <text x="420" y="370" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="2.8" fill="{overall_col}">{esc(overall_name)}</text>
 </svg>"""
 
 
