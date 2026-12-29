@@ -186,6 +186,10 @@ def rank_icon_uri(rank_name: str) -> str:
     return load_asset_data_uri(f"ranks/{slug}.png")
 
 
+def spike_icon_uri() -> str:
+    return load_asset_data_uri("spike.png")
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -281,39 +285,22 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
 
 
 def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
-    """3D isometric Valorant Spike with countdown pulse, rotating core & detonation shockwave."""
+    """Real official Valorant Spike model embedded locally with subtle detonation pulse rings."""
     return f"""
   <g transform="translate({cx}, {cy})">
-    <!-- 3D Isometric ground plane rings (tilted ellipse perspective) -->
-    <g transform="translate(0, 26) scale(1, 0.36)">
-      <circle r="54" fill="none" stroke="{teal}" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.4"/>
-      <circle r="44" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
-      <circle r="30" fill="none" stroke="#ECE8E1" stroke-width="2.5" class="det-wave-2"/>
+    <!-- 3D Isometric ground plane rings beneath the Spike -->
+    <g transform="translate(0, 32) scale(1, 0.34)">
+      <circle r="52" fill="none" stroke="{teal}" stroke-width="1.3" stroke-dasharray="5 6" opacity="0.45"/>
+      <circle r="40" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
+      <circle r="28" fill="none" stroke="#ECE8E1" stroke-width="2.2" class="det-wave-2"/>
     </g>
 
-    <!-- 3D Detonation sphere flash -->
-    <circle r="46" fill="{accent}" class="det-flash"/>
+    <!-- Soft detonation sphere glow -->
+    <circle cy="2" r="42" fill="{accent}" class="det-flash"/>
 
-    <!-- Isometric 3D Spike pedestal / legs -->
-    <polygon points="-24,24 -12,10 12,10 24,24" fill="#0B1218" stroke="{teal}" stroke-width="1.2"/>
-    <polygon points="-16,12 -22,-8 -9,-12 -6,10" fill="#182430" stroke="{teal}" stroke-width="1.2"/>
-    <polygon points="16,12 22,-8 9,-12 6,10" fill="#182430" stroke="{teal}" stroke-width="1.2"/>
-
-    <!-- 3D Rotating Spike emblem & core -->
-    <g class="spike-spin3d">
-      <polygon points="0,-30 14,-16 9,-11 0,-20 -9,-11 -14,-16" fill="#ECE8E1"/>
-      <polygon points="0,24 14,10 9,5 0,14 -9,5 -14,10" fill="#ECE8E1"/>
-      <polygon points="-28,-3 -14,-17 -9,-12 -18,-3 -9,6 -14,11" fill="#ECE8E1"/>
-      <polygon points="28,-3 14,-17 9,-12 18,-3 9,6 14,11" fill="#ECE8E1"/>
-      <polygon points="0,-16 11,-3 0,10 -11,-3" fill="{accent}" stroke="#ECE8E1" stroke-width="1.2"/>
-    </g>
-
-    <!-- Kinetic detonation shards -->
-    <g class="det-shards">
-      <polygon points="0,-42 3,-34 -3,-34" fill="{accent}"/>
-      <polygon points="0,36 3,28 -3,28" fill="{accent}"/>
-      <polygon points="-42,-3 -34,-6 -34,0" fill="{teal}"/>
-      <polygon points="42,-3 34,-6 34,0" fill="{teal}"/>
+    <!-- Official Valorant Spike asset -->
+    <g class="spike-float">
+      <image href="{spike_icon_uri()}" x="-40" y="-44" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
     </g>
   </g>
 """
@@ -786,14 +773,11 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <defs>
     <style>
       @keyframes rowSlide {{ from {{ opacity: 0; transform: translateX(-8px); }} to {{ opacity: 1; transform: translateX(0); }} }}
-      @keyframes spikeSpin3d {{
-        0% {{ transform: scaleX(1) scaleY(1); }}
-        25% {{ transform: scaleX(0.35) scaleY(1.04); }}
-        50% {{ transform: scaleX(1) scaleY(1); }}
-        58% {{ transform: scaleX(1.18) scaleY(1.18); }}
-        70% {{ transform: scaleX(0.85) scaleY(0.85); }}
-        100% {{ transform: scaleX(1) scaleY(1); }}
+      @keyframes spikeFloat {{
+        0%, 100% {{ transform: translateY(0px); }}
+        50% {{ transform: translateY(-4px); }}
       }}
+      .spike-float {{ transform-box: fill-box; transform-origin: center; animation: spikeFloat 3s ease-in-out infinite; }}
       @keyframes detWave1 {{
         0%, 52% {{ transform: scale(0.35); opacity: 0; }}
         58% {{ opacity: 0.95; }}
@@ -818,11 +802,9 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         76% {{ transform: scale(1.45); opacity: 0; }}
         100% {{ opacity: 0; }}
       }}
-      .spike-spin3d {{ transform-box: fill-box; transform-origin: center; animation: spikeSpin3d 5s ease-in-out infinite; }}
       .det-wave-1 {{ transform-box: fill-box; transform-origin: center; animation: detWave1 5s ease-out infinite; }}
       .det-wave-2 {{ transform-box: fill-box; transform-origin: center; animation: detWave2 5s ease-out infinite; }}
       .det-flash {{ transform-box: fill-box; transform-origin: center; animation: detFlash 5s ease-out infinite; }}
-      .det-shards {{ transform-box: fill-box; transform-origin: center; animation: detShards 5s ease-out infinite; }}
     </style>
   </defs>
 
