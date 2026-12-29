@@ -853,17 +853,20 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     </style>
   </defs>
 
-  <text x="2" y="28" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// GITHUB STATS</text>
-  <text x="2" y="44" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME · SINCE {since}</text>
+  <text x="2" y="25" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// GITHUB STATS</text>
+  <text x="2" y="41" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME · SINCE {since}</text>
 
-  <rect x="{badge_x}" y="12" width="{badge_w}" height="34" fill="{t['surface']}" stroke="{rank_color}" stroke-width="1.5"/>
-  <rect x="{badge_x}" y="12" width="4" height="34" fill="{rank_color}"/>
-  <image href="{rank_icon_uri(rank_name)}" x="{badge_x + 12}" y="16" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>
-  <text x="{badge_x + 44}" y="26" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">OVERALL TIER</text>
-  <text x="{badge_x + 44}" y="40" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="0.8" fill="{rank_color}">{esc(rank_name)}</text>
+  <!-- Clean open rank crest (no clunky box border) -->
+  <g transform="translate(500, 0)">
+    <circle cx="-{len(rank_name) * 9.5 + 32:.0f}" cy="27" r="18" fill="{rank_color}" opacity="0.14"/>
+    <image href="{rank_icon_uri(rank_name)}" x="-{len(rank_name) * 9.5 + 48:.0f}" y="11" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>
+    <text x="0" y="22" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">OVERALL TIER</text>
+    <text x="0" y="40" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" letter-spacing="1.4" fill="{rank_color}">{esc(rank_name)}</text>
+  </g>
 
   <line x1="2" y1="53" x2="500" y2="53" stroke="{t['border']}" stroke-width="1.2"/>
   <rect x="2" y="52" width="60" height="2.5" fill="{t['accent']}"/>
+  <rect x="440" y="52" width="60" height="2.5" fill="{rank_color}"/>
   {"".join(row_svgs)}
   <line x1="2" y1="242" x2="500" y2="242" stroke="{t['border']}" stroke-width="1"/>
   <text x="2" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
