@@ -328,29 +328,28 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
 
 
 def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
-    """Wiki-accurate Valorant Spike HUD emblem + closing white sphere + expanding black blast."""
+    """Actual planted Valorant Spike render + wiki-accurate closing white sphere & black blast."""
     return f"""
-  <defs>
-    <clipPath id="spike-icon-clip">
-      <polygon points="0,-36 36,0 0,36 -36,0"/>
-    </clipPath>
-  </defs>
   <g transform="translate({cx}, {cy})">
-    <g transform="translate(0, 32) scale(1, 0.34)">
-      <circle r="54" fill="none" stroke="{teal}" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.4"/>
-      <circle r="46" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
+    <!-- 3D Isometric blast-radius / audio warning ring beneath the Spike feet -->
+    <g transform="translate(0, 38) scale(1, 0.30)">
+      <circle r="56" fill="none" stroke="{teal}" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.45"/>
+      <circle r="46" fill="none" stroke="{accent}" stroke-width="2.2" class="det-wave-1"/>
     </g>
 
-    <circle cy="0" r="46" fill="none" stroke="#ECE8E1" stroke-width="1.8" class="closing-sphere"/>
+    <!-- Soft ambient cyan/crimson ground glow -->
+    <ellipse cx="0" cy="36" rx="28" ry="8" fill="{teal}" opacity="0.22"/>
 
+    <!-- Closing white warning sphere (final 7-second phase) -->
+    <circle cy="-2" r="46" fill="none" stroke="#ECE8E1" stroke-width="1.8" class="closing-sphere"/>
+
+    <!-- Actual transparent Valorant Spike render -->
     <g class="spike-float">
-      <polygon points="0,-38 38,0 0,38 -38,0" fill="#0B1218" stroke="{accent}" stroke-width="1.6"/>
-      <g clip-path="url(#spike-icon-clip)">
-        <image href="{spike_icon_uri()}" x="-32" y="-32" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
-      </g>
+      <image href="{spike_icon_uri()}" x="-32" y="-50" width="64" height="96" preserveAspectRatio="xMidYMid meet"/>
     </g>
 
-    <circle cy="0" r="44" fill="#05080C" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
+    <!-- Expanding black detonation sphere with crisp crimson edge rim -->
+    <circle cy="-2" r="44" fill="#05080C" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
   </g>
 """
 
