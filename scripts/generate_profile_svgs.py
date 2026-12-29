@@ -703,7 +703,12 @@ def gen_hero(t: dict[str, str]) -> str:
         0% {{ transform: scale(0.75); opacity: 0.75; }}
         100% {{ transform: scale(1.45); opacity: 0; }}
       }}
+      @keyframes radarSweep {{
+        from {{ transform: rotate(0deg); }}
+        to {{ transform: rotate(360deg); }}
+      }}
       .reticle-spin {{ transform-box: fill-box; transform-origin: center; animation: spinSlow 24s linear infinite; }}
+      .radar-sweep {{ transform-box: fill-box; transform-origin: center; animation: radarSweep 6s linear infinite; }}
       .ping {{ transform-box: fill-box; transform-origin: center; animation: pingRing 2.6s ease-out infinite; }}
     </style>
   </defs>
@@ -726,6 +731,17 @@ def gen_hero(t: dict[str, str]) -> str:
   </g>
 
   <g transform="translate({w - 110}, 136)">
+    <!-- Subtle Valorant minimap site corridors -->
+    <g opacity="{'0.22' if is_light else '0.18'}" stroke="{t['muted']}" stroke-width="1" fill="none">
+      <rect x="-56" y="-44" width="30" height="22"/>
+      <rect x="24" y="-36" width="26" height="26"/>
+      <rect x="-18" y="18" width="38" height="20"/>
+      <path d="M -26,-33 L 24,-23 M -41,-22 L -41,28 L -18,28 M 37,-10 L 37,28 L 20,28"/>
+      <text x="-44" y="-29" font-family="{FONT_MONO}" font-size="8" font-weight="800" fill="{t['accent']}" stroke="none">A</text>
+      <text x="34" y="-19" font-family="{FONT_MONO}" font-size="8" font-weight="800" fill="{t['teal']}" stroke="none">B</text>
+    </g>
+    <!-- Radar sweep cone -->
+    <path d="M 0,0 L 0,-42 A 42,42 0 0 1 30,-30 Z" fill="{t['teal']}" opacity="0.14" class="radar-sweep"/>
     <circle r="44" fill="none" stroke="{t['border']}" stroke-width="1.2" opacity="0.65"/>
     <circle r="34" fill="none" stroke="{t['accent']}" stroke-width="1.4" stroke-dasharray="10 7" class="reticle-spin"/>
     <circle r="22" fill="none" stroke="{t['teal']}" stroke-width="1.3" opacity="0.75"/>
@@ -736,6 +752,8 @@ def gen_hero(t: dict[str, str]) -> str:
     <line x1="0" y1="-54" x2="0" y2="-28" stroke="{t['accent']}" stroke-width="1.3" opacity="0.8"/>
     <line x1="0" y1="28" x2="0" y2="54" stroke="{t['accent']}" stroke-width="1.3" opacity="0.8"/>
   </g>
+
+  <text x="{w - 28}" y="232" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="{t['muted']}" opacity="0.75">MAP: DEV_GRID // SITE A</text>
 
   <text x="52" y="27" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="2.2" fill="#FF5B69">// AGENT DOSSIER</text>
   <text x="206" y="27" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.6" fill="{sub_meta}">CALLSIGN: {esc(CALLSIGN)}</text>
@@ -864,11 +882,15 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         cx = 26 + col_i * 170
         cy = 64 + row_i * 84
         p = chamfer_path(cx, cy, 154, 68, cut=9)
+        delay = idx * 0.08
         cells.append(
+            f'<g style="animation: tileIn 0.6s ease-out {delay:.2f}s both;">'
             f'<path d="{p}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.1"/>'
             f'<rect x="{cx}" y="{cy}" width="3.5" height="30" fill="{col}"/>'
+            f'<rect x="{cx + 132}" y="{cy + 10}" width="10" height="2.5" fill="{col}" opacity="0.7"/>'
             f'<text x="{cx + 16}" y="{cy + 23}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.1" fill="{t["muted"]}">{esc(label)}</text>'
             f'<text x="{cx + 16}" y="{cy + 53}" font-family="{FONT_SANS}" font-size="26" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'</g>'
         )
 
     rx, ry, rw, rh = 544, 64, 268, 152
@@ -878,10 +900,17 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     ratio = min(1.0, cur / max(lng, 1)) if lng > 0 else 0.0
     circ = 2 * math.pi * 40
     target_offset = circ * (1.0 - ratio)
+    # Score-based progress bar to next rank tier
+    score = gh["total_commits"] * 0.4 + gh["total_stars"] * 15 + gh["total_prs"] * 8 + gh["longest_streak"] * 4
+    rank_pct = min(1.0, max(0.12, (score % 350) / 350.0)) if score < 1500 else 1.0
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub All-Time Combat Record">
   <defs>
     <style>
+      @keyframes tileIn {{
+        from {{ opacity: 0; transform: translateY(6px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
+      }}
       @keyframes drawStreak {{
         from {{ stroke-dashoffset: {circ:.1f}; }}
         to {{ stroke-dashoffset: {target_offset:.1f}; }}
@@ -890,8 +919,13 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         0%, 100% {{ opacity: 1; }}
         50% {{ opacity: 0.25; }}
       }}
+      @keyframes barFill {{
+        from {{ transform: scaleX(0); }}
+        to {{ transform: scaleX(1); }}
+      }}
       .streak-arc {{ animation: drawStreak 1.4s ease-out forwards; }}
       .live-dot {{ animation: pulseLive 1.8s ease-in-out infinite; }}
+      .rank-bar {{ transform-box: fill-box; transform-origin: left center; animation: barFill 1.2s ease-out 0.3s both; }}
     </style>
   </defs>
   {shell}
@@ -902,7 +936,8 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <text x="{rx + 30}" y="{ry + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['accent']}">ACTIVE STREAK</text>
   <text x="{rx + rw - 18}" y="{ry + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1" fill="{rank_color}">{esc(rank_name)}</text>
 
-  <g transform="translate({rx + 68}, {ry + 90})">
+  <g transform="translate({rx + 68}, {ry + 88})">
+    <circle r="46" fill="none" stroke="{t['border']}" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.7"/>
     <circle r="40" fill="none" stroke="{t['bar_track']}" stroke-width="7"/>
     <circle r="40" fill="none" stroke="{t['accent']}" stroke-width="7"
             stroke-dasharray="{circ:.1f}" stroke-dashoffset="{target_offset:.1f}"
@@ -911,10 +946,14 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     <text y="22" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">DAYS</text>
   </g>
 
-  <text x="{rx + 128}" y="{ry + 72}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">LONGEST STREAK</text>
-  <text x="{rx + 128}" y="{ry + 94}" font-family="{FONT_SANS}" font-size="21" font-weight="900" fill="{t['teal']}">{lng} days</text>
-  <text x="{rx + 128}" y="{ry + 118}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBS</text>
-  <text x="{rx + 128}" y="{ry + 138}" font-family="{FONT_SANS}" font-size="17" font-weight="900" fill="{t['text']}">{fmt_num(gh['cal_total'])}</text>
+  <text x="{rx + 128}" y="{ry + 68}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">LONGEST STREAK</text>
+  <text x="{rx + 128}" y="{ry + 90}" font-family="{FONT_SANS}" font-size="21" font-weight="900" fill="{t['teal']}">{lng} days</text>
+  <text x="{rx + 128}" y="{ry + 114}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBS</text>
+  <text x="{rx + 128}" y="{ry + 134}" font-family="{FONT_SANS}" font-size="17" font-weight="900" fill="{t['text']}">{fmt_num(gh['cal_total'])}</text>
+
+  <!-- Subtle bottom rank charge bar -->
+  <rect x="{rx + 18}" y="{ry + rh - 10}" width="{rw - 36}" height="3" fill="{t['bar_track']}"/>
+  <rect x="{rx + 18}" y="{ry + rh - 10}" width="{(rw - 36) * rank_pct:.1f}" height="3" fill="{rank_color}" class="rank-bar"/>
 </svg>"""
 
 
@@ -996,15 +1035,25 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         bp = chamfer_path(bx, by, 110, 74, cut=8)
         cx, cy = bx + 55, by + 26
         hex_pts = f"{cx},{cy - 13} {cx + 11.5},{cy - 6.5} {cx + 11.5},{cy + 6.5} {cx},{cy + 13} {cx - 11.5},{cy + 6.5} {cx - 11.5},{cy - 6.5}"
+        glow_cls = ' class="medal-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
         cells.append(
             f'<path d="{bp}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.85"/>'
-            f'<polygon points="{hex_pts}" fill="{color}" fill-opacity="0.16" stroke="{color}" stroke-width="1.3"/>'
+            f'<polygon points="{hex_pts}" fill="{color}" fill-opacity="0.16" stroke="{color}" stroke-width="1.3"{glow_cls}/>'
             f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="900" fill="{color}">{esc(val)}</text>'
             f'<text x="{cx}" y="{by + 53}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="800" letter-spacing="0.8" fill="{t["text"]}">{esc(label)}</text>'
             f'<text x="{cx}" y="{by + 65}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="800" letter-spacing="0.9" fill="{color}">{esc(tier_name)}</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub Milestones">
+  <defs>
+    <style>
+      @keyframes medalGlow {{
+        0%, 100% {{ fill-opacity: 0.14; stroke-opacity: 0.75; }}
+        50% {{ fill-opacity: 0.34; stroke-opacity: 1; }}
+      }}
+      .medal-glow {{ animation: medalGlow 2.4s ease-in-out infinite; }}
+    </style>
+  </defs>
   {shell}
   {"".join(cells)}
 </svg>"""
@@ -1015,6 +1064,8 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
     shell = tactical_card_shell(w, h, t, "// 04 · TOP CONTRIBUTED OPS", cut=16, right_tag="ALL-TIME ACTIVE")
     repos = gh["top_repos"][:4] or demo_github_data()["top_repos"]
 
+    site_tags = ["A", "B", "C", "M"]
+    max_commits = max((r["commits"] for r in repos), default=1) or 1
     cards = []
     for i, r in enumerate(repos):
         ci = i % 2
@@ -1022,17 +1073,32 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
         rx = 26 + ci * 402
         ry = 62 + ri * 74
         rp = chamfer_path(rx, ry, 384, 60, cut=10)
-        name = r["name"] if len(r["name"]) <= 26 else r["name"][:24] + ".."
+        name = r["name"] if len(r["name"]) <= 24 else r["name"][:22] + ".."
+        share_w = max(24.0, (r["commits"] / max_commits) * 352)
+        delay = i * 0.12
         cards.append(
             f'<path d="{rp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.1"/>'
             f'<rect x="{rx}" y="{ry}" width="4" height="60" fill="{r["lang_color"]}"/>'
-            f'<text x="{rx + 18}" y="{ry + 27}" font-family="{FONT_MONO}" font-size="13.5" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
-            f'<text x="{rx + 18}" y="{ry + 46}" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}   ★ {r["stars"]}   ⑂ {r["forks"]}</text>'
+            f'<rect x="{rx + 14}" y="{ry + 13}" width="20" height="20" fill="{t["key_bg"]}"/>'
+            f'<text x="{rx + 24}" y="{ry + 27}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="900" fill="{t["accent"] if i == 0 else t["teal"]}">{site_tags[i]}</text>'
+            f'<text x="{rx + 42}" y="{ry + 27}" font-family="{FONT_MONO}" font-size="13.5" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
+            f'<text x="{rx + 42}" y="{ry + 45}" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}   ★ {r["stars"]}   ⑂ {r["forks"]}</text>'
             f'<text x="{rx + 366}" y="{ry + 29}" text-anchor="end" font-family="{FONT_SANS}" font-size="18" font-weight="900" fill="{t["accent"]}">{r["commits"]}</text>'
-            f'<text x="{rx + 366}" y="{ry + 45}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="{t["muted"]}">COMMITS</text>'
+            f'<text x="{rx + 366}" y="{ry + 44}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="{t["muted"]}">COMMITS</text>'
+            f'<rect x="{rx + 14}" y="{ry + 54}" width="352" height="2.5" fill="{t["bar_track"]}"/>'
+            f'<rect x="{rx + 14}" y="{ry + 54}" width="{share_w:.1f}" height="2.5" fill="{r["lang_color"]}" '
+            f'style="transform-box: fill-box; transform-origin: left center; animation: repoBar 1s ease-out {delay:.2f}s both;"/>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Contributed Repositories">
+  <defs>
+    <style>
+      @keyframes repoBar {{
+        from {{ transform: scaleX(0); }}
+        to {{ transform: scaleX(1); }}
+      }}
+    </style>
+  </defs>
   {shell}
   {"".join(cards)}
 </svg>"""
