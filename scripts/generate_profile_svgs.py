@@ -849,7 +849,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         ("YEARS", years_active, f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
         ("FOLLOW", gh["followers"], fmt_num(gh["followers"]), *tier(gh["followers"], (10, 25, 75, 200))),
     ]
-    stats_list.sort(key=lambda x: (tier_order.get(x[3], 0), x[1]), reverse=True)
+    stats_list.sort(key=lambda x: (tier_order.get(x[3], 0), x[1]), reverse=False)
 
     # Top-left: Mathematically exact EQUILATERAL triangle (side = 200, height = 173.2)
     frame_outer = "#475569" if mode == "dark" else "#94A3B8"
@@ -886,7 +886,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     streak_bar_w = 276
 
     # Bottom: Full-width Horizontal Rank-Sorted Timeline (9 evenly spaced nodes)
-    tl_y = 322
+    tl_y = 324
     tl_x0, tl_x1 = 48.0, 792.0
     step = (tl_x1 - tl_x0) / (len(stats_list) - 1)
     tl_nodes = []
@@ -894,11 +894,11 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         nx = tl_x0 + i * step
         tl_nodes.append(
             f'<g style="animation: tlNode 0.45s ease-out {i * 0.06:.2f}s both;">'
-            f'<text x="{nx:.1f}" y="{tl_y - 21}" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" fill="{t["text"]}">{esc(disp)}</text>'
-            f'<circle cx="{nx:.1f}" cy="{tl_y}" r="12" fill="{t["bg"]}" stroke="{color}" stroke-width="1.6"/>'
-            f'<image href="{rank_icon_uri(tier_name)}" x="{nx - 9:.1f}" y="{tl_y - 9}" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>'
-            f'<text x="{nx:.1f}" y="{tl_y + 26}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="0.6" fill="{t["text"]}">{esc(label)}</text>'
-            f'<text x="{nx:.1f}" y="{tl_y + 38}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.2" font-weight="800" letter-spacing="0.6" fill="{color}">{esc(tier_name)}</text>'
+            f'<text x="{nx:.1f}" y="{tl_y - 24}" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" fill="{t["text"]}">{esc(disp)}</text>'
+            f'<rect x="{nx - 17:.1f}" y="{tl_y - 16}" width="34" height="32" fill="{t["bg"]}"/>'
+            f'<image href="{rank_icon_uri(tier_name)}" x="{nx - 14:.1f}" y="{tl_y - 14}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{nx:.1f}" y="{tl_y + 29}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="0.6" fill="{t["text"]}">{esc(label)}</text>'
+            f'<text x="{nx:.1f}" y="{tl_y + 41}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.2" font-weight="800" letter-spacing="0.6" fill="{color}">{esc(tier_name)}</text>'
             f'</g>'
         )
 
