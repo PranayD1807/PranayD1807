@@ -65,18 +65,13 @@
 <br/><br/>
 
 <!-- 04. LEETCODE + 05. DAILY DEV QUOTE -->
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <a href="https://leetcode.com/u/Mellow-XD/">
-        <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="412" />
-      </a>
-    </td>
-    <td align="center" valign="top">
-      <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="412" />
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://leetcode.com/u/Mellow-XD/">
+    <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="412" align="top" />
+  </a>
+  &nbsp;&nbsp;
+  <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="412" align="top" />
+</p>
 
 <br/>
 
