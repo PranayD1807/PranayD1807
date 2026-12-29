@@ -748,23 +748,19 @@ def gen_abilities(t: dict[str, str]) -> str:
         accent = t["gold"] if is_ult else (t["accent"] if ab["key"] == "E" else t["teal"])
         cp = chamfer_path(x, y, card_w, card_h, cut=12)
         kp = chamfer_path(x + 16, y + 16, 30, 26, cut=5)
-        if is_ult:
-            pips_svg = "".join(
-                f'<rect x="{x + 16 + p_i * 22}" y="{y + card_h - 15}" width="16" height="4.5" fill="{accent}" opacity="0.25" '
-                f'style="animation: ultPip 2.6s ease-in-out {p_i * 0.16:.2f}s infinite;"/>'
-                for p_i in range(7)
-            )
-        else:
-            pips_svg = (
-                f'<rect x="{x + 16}" y="{y + card_h - 15}" width="120" height="3.5" fill="{accent}"/>'
-                f'<rect x="{x + 142}" y="{y + card_h - 15}" width="54" height="3.5" fill="{t["bar_track"]}"/>'
-            )
+        # Uniform 7-segment bar across all 4 cards (subtle staggered pulse on Ultimate)
+        pips_svg = "".join(
+            f'<rect x="{x + 16 + p_i * 22}" y="{y + card_h - 15}" width="16" height="4" fill="{accent}" '
+            f'opacity="{"0.25" if is_ult else ("0.95" if p_i < 5 else "0.22")}" '
+            f'style="animation: ultPip {2.6 if is_ult else 3.4:.1f}s ease-in-out {p_i * 0.16:.2f}s infinite;"/>'
+            for p_i in range(7)
+        )
 
         icon_cls = ' class="ult-pulse"' if is_ult else ""
         slots.append(
             f'<g style="animation: abFade 0.55s ease-out {i * 0.09:.2f}s both;">'
-            f'<path d="{cp}" fill="{t["surface"]}" stroke="{accent if is_ult else t["border"]}" stroke-width="{"1.6" if is_ult else "1.1"}"/>'
-            f'<rect x="{x}" y="{y}" width="{card_w - 12}" height="3" fill="{accent}" opacity="{"1" if is_ult else "0.85"}"/>'
+            f'<path d="{cp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.2"/>'
+            f'<rect x="{x}" y="{y}" width="{card_w - 12}" height="3" fill="{accent}" opacity="0.9"/>'
             f'<path d="{kp}" fill="{t["key_bg"]}"/>'
             f'<text x="{x + 31}" y="{y + 33}" text-anchor="middle" font-family="{FONT_MONO}" font-size="13" font-weight="900" fill="{t["key_text"]}">{esc(ab["key"])}</text>'
             f'<text x="{x + 58}" y="{y + 26}" font-family="{FONT_MONO}" font-size="9" font-weight="800" letter-spacing="1.2" fill="{accent}">{esc(ab["type"])}  ·  {esc(ab["tag"])}</text>'
@@ -889,13 +885,18 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     tl_y = 324
     tl_x0, tl_x1 = 48.0, 792.0
     step = (tl_x1 - tl_x0) / (len(stats_list) - 1)
+    tl_connectors = []
     tl_nodes = []
     for i, (label, _raw, disp, tier_name, color) in enumerate(stats_list):
         nx = tl_x0 + i * step
+        if i < len(stats_list) - 1:
+            nx_next = tl_x0 + (i + 1) * step
+            tl_connectors.append(
+                f'<line x1="{nx + 18:.1f}" y1="{tl_y}" x2="{nx_next - 18:.1f}" y2="{tl_y}" stroke="{t["border"]}" stroke-width="2"/>'
+            )
         tl_nodes.append(
             f'<g style="animation: tlNode 0.45s ease-out {i * 0.06:.2f}s both;">'
             f'<text x="{nx:.1f}" y="{tl_y - 24}" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" fill="{t["text"]}">{esc(disp)}</text>'
-            f'<rect x="{nx - 17:.1f}" y="{tl_y - 16}" width="34" height="32" fill="{t["bg"]}"/>'
             f'<image href="{rank_icon_uri(tier_name)}" x="{nx - 14:.1f}" y="{tl_y - 14}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
             f'<text x="{nx:.1f}" y="{tl_y + 29}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="0.6" fill="{t["text"]}">{esc(label)}</text>'
             f'<text x="{nx:.1f}" y="{tl_y + 41}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.2" font-weight="800" letter-spacing="0.6" fill="{color}">{esc(tier_name)}</text>'
@@ -976,9 +977,9 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <text x="{sx + 228 + streak_bar_w / 2}" y="{sy + 136}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="700" fill="{t['muted']}">50% CHECKPOINT</text>
   <text x="{sx + 228 + streak_bar_w}" y="{sy + 136}" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="700" fill="{t['muted']}">{gh['longest_streak']}d</text>
 
-  <!-- Bottom: Full-width Horizontal Rank-Sorted Timeline -->
+  <!-- Bottom: Full-width Horizontal Rank-Sorted Timeline (transparent icons, segmented connectors) -->
   <line x1="2" y1="268" x2="836" y2="268" stroke="{t['border_soft']}" stroke-width="1"/>
-  <line x1="{tl_x0:.1f}" y1="{tl_y}" x2="{tl_x1:.1f}" y2="{tl_y}" stroke="{t['border']}" stroke-width="2.5"/>
+  {"".join(tl_connectors)}
   {"".join(tl_nodes)}
 </svg>"""
 
