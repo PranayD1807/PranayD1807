@@ -858,8 +858,8 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
   <!-- Clean open rank crest (no clunky box border) -->
   <g transform="translate(500, 0)">
-    <circle cx="-{len(rank_name) * 9.5 + 32:.0f}" cy="27" r="18" fill="{rank_color}" opacity="0.14"/>
-    <image href="{rank_icon_uri(rank_name)}" x="-{len(rank_name) * 9.5 + 48:.0f}" y="11" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>
+    <circle cx="-{len(rank_name) * 12 + 34:.0f}" cy="27" r="18" fill="{rank_color}" opacity="0.14"/>
+    <image href="{rank_icon_uri(rank_name)}" x="-{len(rank_name) * 12 + 50:.0f}" y="11" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>
     <text x="0" y="22" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">OVERALL TIER</text>
     <text x="0" y="40" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" letter-spacing="1.4" fill="{rank_color}">{esc(rank_name)}</text>
   </g>
@@ -893,7 +893,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 412, 286
+    w, h = 412, 290
     langs = gh["langs"][:6]
 
     # Segmented overall distribution track (true % shares across top languages)
@@ -949,7 +949,7 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 412, 286
+    w, h = 412, 290
 
     def tier(val: int, th: tuple[int, int, int, int]) -> tuple[str, str]:
         if val >= th[3]:
@@ -1102,7 +1102,7 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
 
   <!-- Bottom centered bracket + overall tier readout -->
   <polyline points="154,249 162,255 250,255 258,249" fill="none" stroke="{wing_col}" stroke-width="1.8" opacity="0.8"/>
-  <text x="206" y="270" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" letter-spacing="2.4" fill="{overall_col}">{esc(overall_name)}</text>
+  <text x="206" y="272" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" letter-spacing="2.4" fill="{overall_col}">{esc(overall_name)}</text>
 </svg>"""
 
 
