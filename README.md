@@ -111,27 +111,23 @@
 
 <br/><br/>
 
-<!-- 05. AIM LAB (LEETCODE) + 06. COMMS (QUOTE) -->
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <a href="https://leetcode.com/u/Mellow-XD/">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" />
-          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-light.svg" />
-          <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="412" />
-        </picture>
-      </a>
-    </td>
-    <td align="center" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" />
-        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-light.svg" />
-        <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="412" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<!-- 05. THE RANGE (LEETCODE) -->
+<a href="https://leetcode.com/u/Mellow-XD/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-light.svg" />
+    <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="840" />
+  </picture>
+</a>
+
+<br/><br/>
+
+<!-- 06. TAC-TIMEOUT COMMS (QUOTE) -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-light.svg" />
+  <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="840" />
+</picture>
 
 <br/>
 
