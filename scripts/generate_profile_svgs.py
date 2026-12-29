@@ -940,7 +940,6 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
   <text x="2" y="25" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// CAREER STATS &amp; MILESTONES</text>
   <text x="2" y="41" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME SINCE {since}  ·  INCL. PRIVATE CONTRIBUTIONS</text>
-  <text x="836" y="41" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" font-weight="700" letter-spacing="1" fill="{t['muted']}">RANK-SORTED TIMELINE</text>
   <line x1="2" y1="51" x2="836" y2="51" stroke="{t['border']}" stroke-width="1.2"/>
   <rect x="2" y="50" width="60" height="2.5" fill="{t['accent']}"/>
   <rect x="776" y="50" width="60" height="2.5" fill="{overall_col}"/>
