@@ -35,7 +35,7 @@
 
 ---
 
-### `// BRIEFING`
+### // BRIEFING
 
 - **Current Mission:** Junior Software Engineer at [Vigocare](https://vigocare.com/) — building high-throughput BLE streams, Android SDKs, and Health-Tech microservices.
 - **Loadout:** Kotlin, Android, Flutter, Next.js, TypeScript, and MERN stack across mobile and full-stack platforms.
@@ -92,7 +92,7 @@
 
 ---
 
-### `// FEATURED DEPLOYMENTS`
+### // FEATURED DEPLOYMENTS
 
 <div align="center">
   <a href="https://mellow-tools.vercel.app/">
@@ -110,7 +110,7 @@
 
 ---
 
-### `// CONTRIBUTION GRID`
+### // CONTRIBUTION GRID
 
 <div align="center">
   <img alt="GitHub Contribution Snake" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/github-contribution-grid-snake-dark.svg" width="840" />
