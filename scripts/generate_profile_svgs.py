@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """In-house Valorant-inspired SVG generator for PranayD1807's GitHub profile.
 
-Generates cohesive dark ("Radianite") and light ("Protocol") SVG assets using
-only the Python standard library. No third-party runtime dependencies required.
+Generates cohesive dark ("Radianite") and light ("Protocol") Agent Dossier SVGs
+with tactical HUD animations using only the Python standard library.
 """
 
 from __future__ import annotations
@@ -24,11 +24,46 @@ GITHUB_USERNAME = "PranayD1807"
 LEETCODE_USERNAME = "Mellow-XD"
 DISPLAY_NAME = "PRANAY DHONGADE"
 CALLSIGN = "MELLOW"
+AGENT_ROLE = "SENTINEL // FULL-STACK"
+AGENT_NO = "AGENT 07"
+
 ROLE_LINES = [
     "JUNIOR SOFTWARE ENGINEER @ VIGOCARE",
     "KOTLIN · ANDROID · BLE · gRPC · FULL-STACK",
     "I CODE, DEBUG, AND GAME — ONE SITTING",
 ]
+
+ABILITIES: list[dict[str, str]] = [
+    {
+        "key": "Q",
+        "type": "BASIC",
+        "name": "BLE PULSE",
+        "desc": "High-throughput Kotlin & Android SDK streams in locked state.",
+        "tag": "KOTLIN · ANDROID",
+    },
+    {
+        "key": "E",
+        "type": "SIGNATURE",
+        "name": "FULL-STACK WALL",
+        "desc": "Ships crisp web & mobile UIs with Next.js, React, Flutter & TS.",
+        "tag": "NEXT.JS · FLUTTER",
+    },
+    {
+        "key": "C",
+        "type": "TACTICAL",
+        "name": "MICROSERVICE MESH",
+        "desc": "Low-latency gRPC APIs, Node.js, Python, Firebase & AWS.",
+        "tag": "gRPC · NODE · AWS",
+    },
+    {
+        "key": "X",
+        "type": "ULTIMATE",
+        "name": "CLUTCH DEPLOY",
+        "desc": "Codes, debugs, ships to prod, and queues a match — one sitting.",
+        "tag": "7/7 READY",
+    },
+]
+
 ARTICLE_TITLE = "Reliable BLE Scanning in Background/Locked State on Android"
 ARTICLE_SUB = "Overcoming OS restrictions to build robust background BLE scanners."
 
@@ -57,32 +92,37 @@ QUOTES: list[tuple[str, str]] = [
 ]
 
 LANG_COLORS: dict[str, str] = {
-    "Kotlin": "#A97BFF",
-    "TypeScript": "#3178C6",
-    "JavaScript": "#F1E05A",
-    "Java": "#B07219",
-    "Dart": "#00B4AB",
-    "Python": "#3572A5",
-    "Go": "#00ADD8",
-    "HTML": "#E34C26",
-    "CSS": "#663399",
-    "Shell": "#89E051",
-    "C++": "#F34B7D",
-    "C": "#555555",
+    "Kotlin": "#8B5CF6",
+    "TypeScript": "#2563EB",
+    "JavaScript": "#D9A400",
+    "Java": "#C2610C",
+    "Dart": "#009688",
+    "Python": "#2B6CB0",
+    "Go": "#0097B2",
+    "HTML": "#D94626",
+    "CSS": "#6B21A8",
+    "Shell": "#4D7C0F",
+    "C++": "#DB2777",
+    "C": "#475569",
 }
 
 # ---------------------------------------------------------------------------
-# Color Themes (Valorant-inspired)
+# Color Themes (Valorant-inspired, high-contrast Light + Dark)
 # ---------------------------------------------------------------------------
 THEMES: dict[str, dict[str, str]] = {
     "dark": {
+        "mode": "dark",
         "bg": "#0F1923",
-        "surface": "#15202B",
-        "surface_alt": "#1A2734",
-        "border": "#263848",
-        "grid": "#192633",
+        "surface": "#15212E",
+        "surface_alt": "#1A2837",
+        "header_bg": "#15212E",
+        "header_text": "#FF4655",
+        "header_muted": "#8B978F",
+        "border": "#26394A",
+        "shadow": "#080E14",
+        "grid": "#182633",
         "text": "#ECE8E1",
-        "muted": "#8B978F",
+        "muted": "#92A0A8",
         "accent": "#FF4655",
         "accent_soft": "#3A1B24",
         "teal": "#00F0D5",
@@ -93,27 +133,36 @@ THEMES: dict[str, dict[str, str]] = {
         "green": "#2CE59B",
         "amber": "#FFB649",
         "red_bar": "#FF4655",
-        "bar_track": "#1E2D3B",
+        "bar_track": "#1E2F40",
+        "key_bg": "#0F1923",
+        "key_text": "#ECE8E1",
     },
     "light": {
-        "bg": "#ECE8E1",
-        "surface": "#F7F4EE",
-        "surface_alt": "#E5E0D7",
-        "border": "#C5BEB2",
-        "grid": "#DFD9CE",
+        "mode": "light",
+        "bg": "#F7F5F0",
+        "surface": "#FFFFFF",
+        "surface_alt": "#ECE8E1",
+        "header_bg": "#0F1923",
+        "header_text": "#FF4655",
+        "header_muted": "#A6B2BA",
+        "border": "#CEC8BE",
+        "shadow": "#0F1923",
+        "grid": "#E7E2D8",
         "text": "#0F1923",
-        "muted": "#5A6570",
-        "accent": "#FF4655",
-        "accent_soft": "#FBE1E3",
-        "teal": "#009688",
-        "teal_soft": "#D3ECE8",
-        "gold": "#B8820B",
-        "silver": "#5F7080",
-        "bronze": "#9A5530",
-        "green": "#0E9F6E",
-        "amber": "#C97A00",
-        "red_bar": "#E03141",
-        "bar_track": "#D6D0C5",
+        "muted": "#4E5B66",
+        "accent": "#D92B3A",
+        "accent_soft": "#FDE8EA",
+        "teal": "#00796B",
+        "teal_soft": "#D5F0EC",
+        "gold": "#A16207",
+        "silver": "#475569",
+        "bronze": "#9A4A21",
+        "green": "#047857",
+        "amber": "#B45309",
+        "red_bar": "#D92B3A",
+        "bar_track": "#E1DCD2",
+        "key_bg": "#0F1923",
+        "key_text": "#FFFFFF",
     },
 }
 
@@ -162,7 +211,6 @@ def wrap_text(text: str, max_chars: int, max_lines: int = 4) -> list[str]:
 
 
 def chamfer_path(x: float, y: float, w: float, h: float, cut: float = 14) -> str:
-    """Rectangle with top-right and bottom-left 45-degree chamfered corners."""
     x2, y2 = x + w, y + h
     return (
         f"M {x},{y} L {x2 - cut},{y} L {x2},{y + cut} "
@@ -170,38 +218,51 @@ def chamfer_path(x: float, y: float, w: float, h: float, cut: float = 14) -> str
     )
 
 
-def corner_brackets(w: float, h: float, pad: float = 8, size: float = 10, color: str = "#FF4655") -> str:
+def corner_brackets(w: float, h: float, pad: float = 8, size: float = 9, color: str = "#00F0D5") -> str:
     return (
         f'<path d="M {pad},{pad + size} L {pad},{pad} L {pad + size},{pad}" '
-        f'fill="none" stroke="{color}" stroke-width="1.5" opacity="0.85"/>'
+        f'fill="none" stroke="{color}" stroke-width="1.6" opacity="0.9"/>'
         f'<path d="M {w - pad - size},{h - pad} L {w - pad},{h - pad} L {w - pad},{h - pad - size}" '
-        f'fill="none" stroke="{color}" stroke-width="1.5" opacity="0.85"/>'
+        f'fill="none" stroke="{color}" stroke-width="1.6" opacity="0.9"/>'
     )
 
 
 def tactical_card_shell(w: int, h: int, t: dict[str, str], tag: str, cut: int = 14, right_tag: str = "") -> str:
-    outer = chamfer_path(1, 1, w - 2, h - 2, cut=cut)
-    grid_id = f"grid-{abs(hash((w, h, tag, t['bg']))) % 100000}"
+    outer = chamfer_path(1, 1, w - 5, h - 5, cut=cut)
+    shadow = chamfer_path(4, 4, w - 5, h - 5, cut=cut)
+    uid = abs(hash((w, h, tag, t["mode"]))) % 100000
+    grid_id = f"grid-{uid}"
+    clip_id = f"clip-{uid}"
+    shadow_op = "0.14" if t["mode"] == "light" else "0.55"
+
     right_svg = ""
     if right_tag:
         right_svg = (
-            f'<text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" '
-            f'font-size="10" font-weight="600" letter-spacing="1.4" fill="{t["muted"]}">{esc(right_tag)}</text>'
+            f'<text x="{w - 24}" y="24" text-anchor="end" font-family="{FONT_MONO}" '
+            f'font-size="10" font-weight="700" letter-spacing="1.4" fill="{t["header_muted"]}">{esc(right_tag)}</text>'
         )
+
     return f"""
   <defs>
+    <clipPath id="{clip_id}">
+      <path d="{outer}"/>
+    </clipPath>
     <pattern id="{grid_id}" width="24" height="24" patternUnits="userSpaceOnUse">
       <path d="M 24 0 L 0 0 0 24" fill="none" stroke="{t['grid']}" stroke-width="1"/>
     </pattern>
   </defs>
+  <path d="{shadow}" fill="{t['shadow']}" opacity="{shadow_op}"/>
   <path d="{outer}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.5"/>
-  <path d="{outer}" fill="url(#{grid_id})" opacity="0.45"/>
-  <rect x="1" y="1" width="4" height="{h - cut - 1}" fill="{t['accent']}"/>
-  <line x1="20" y1="36" x2="{w - 20}" y2="36" stroke="{t['border']}" stroke-width="1"/>
-  <rect x="20" y="35" width="44" height="2" fill="{t['accent']}"/>
-  <text x="20" y="26" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="{t['accent']}">{esc(tag)}</text>
+  <g clip-path="url(#{clip_id})">
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#{grid_id})" opacity="0.55"/>
+    <rect x="0" y="0" width="{w}" height="35" fill="{t['header_bg']}"/>
+    <rect x="0" y="0" width="5" height="{h}" fill="{t['accent']}"/>
+    <line x1="0" y1="35" x2="{w}" y2="35" stroke="{t['border']}" stroke-width="1"/>
+    <rect x="18" y="34" width="48" height="2.5" fill="{t['accent']}"/>
+  </g>
+  <text x="20" y="23" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['header_text']}">{esc(tag)}</text>
   {right_svg}
-  {corner_brackets(w, h, pad=8, size=8, color=t['teal'])}
+  {corner_brackets(w - 4, h - 4, pad=8, size=8, color=t['teal'])}
 """
 
 
@@ -212,12 +273,44 @@ def compute_rank(total_commits: int, stars: int, prs: int, streak_longest: int) 
     if score >= 750:
         return "IMMORTAL", "#FF4655"
     if score >= 450:
-        return "ASCENDANT", "#00F0D5"
+        return "ASCENDANT", "#00BFA9"
     if score >= 250:
-        return "DIAMOND", "#B680FF"
+        return "DIAMOND", "#9333EA"
     if score >= 120:
-        return "PLATINUM", "#38BDF8"
-    return "GOLD", "#F0B94A"
+        return "PLATINUM", "#0284C7"
+    return "GOLD", "#CA8A04"
+
+
+def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
+    """Clean geometric Valorant-inspired ability icons."""
+    if key == "Q":  # BLE Pulse (concentric radar arcs)
+        return (
+            f'<circle cx="{cx}" cy="{cy}" r="3.5" fill="{color}"/>'
+            f'<path d="M {cx - 7},{cy - 7} A 10,10 0 0 0 {cx - 7},{cy + 7}" fill="none" stroke="{color}" stroke-width="2"/>'
+            f'<path d="M {cx + 7},{cy - 7} A 10,10 0 0 1 {cx + 7},{cy + 7}" fill="none" stroke="{color}" stroke-width="2"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="13" fill="none" stroke="{color}" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>'
+        )
+    if key == "E":  # Full-Stack Wall (layered tactical slabs)
+        return (
+            f'<rect x="{cx - 12}" y="{cy - 10}" width="24" height="5" fill="{color}"/>'
+            f'<rect x="{cx - 9}" y="{cy - 2}" width="18" height="5" fill="{color}" opacity="0.82"/>'
+            f'<rect x="{cx - 6}" y="{cy + 6}" width="12" height="5" fill="{color}" opacity="0.62"/>'
+        )
+    if key == "C":  # Microservice Mesh (connected nodes)
+        return (
+            f'<line x1="{cx - 9}" y1="{cy - 6}" x2="{cx + 9}" y2="{cy - 6}" stroke="{color}" stroke-width="1.5"/>'
+            f'<line x1="{cx - 9}" y1="{cy - 6}" x2="{cx}" y2="{cy + 9}" stroke="{color}" stroke-width="1.5"/>'
+            f'<line x1="{cx + 9}" y1="{cy - 6}" x2="{cx}" y2="{cy + 9}" stroke="{color}" stroke-width="1.5"/>'
+            f'<circle cx="{cx - 9}" cy="{cy - 6}" r="3.5" fill="{color}"/>'
+            f'<circle cx="{cx + 9}" cy="{cy - 6}" r="3.5" fill="{color}"/>'
+            f'<circle cx="{cx}" cy="{cy + 9}" r="3.5" fill="{color}"/>'
+        )
+    # X: Ultimate — Clutch Deploy (radiant diamond burst)
+    return (
+        f'<polygon points="{cx},{cy - 13} {cx + 11},{cy} {cx},{cy + 13} {cx - 11},{cy}" '
+        f'fill="{color}" fill-opacity="0.22" stroke="{color}" stroke-width="2"/>'
+        f'<polygon points="{cx},{cy - 6} {cx + 5},{cy} {cx},{cy + 6} {cx - 5},{cy}" fill="{color}"/>'
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -233,7 +326,6 @@ def http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], t
 
 
 def compute_streaks(weeks: list[dict[str, Any]]) -> tuple[int, int, int]:
-    """Return (current_streak, longest_streak, total_contributions) from GraphQL calendar weeks."""
     days: list[tuple[str, int]] = []
     for w in weeks:
         for d in w.get("contributionDays", []):
@@ -271,17 +363,13 @@ def fetch_github_data(username: str, token: str | None) -> dict[str, Any]:
     query = """
     query($login: String!) {
       user(login: $login) {
-        name
         followers { totalCount }
         repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: {field: STARGAZERS, direction: DESC}) {
           totalCount
           nodes {
             name
-            description
             stargazerCount
             forkCount
-            url
-            primaryLanguage { name color }
             languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
               edges {
                 size
@@ -295,7 +383,6 @@ def fetch_github_data(username: str, token: str | None) -> dict[str, Any]:
           restrictedContributionsCount
           totalPullRequestContributions
           totalIssueContributions
-          totalRepositoryContributions
           contributionCalendar {
             totalContributions
             weeks {
@@ -308,12 +395,10 @@ def fetch_github_data(username: str, token: str | None) -> dict[str, Any]:
           commitContributionsByRepository(maxRepositories: 10) {
             repository {
               name
-              nameWithOwner
               stargazerCount
               forkCount
               isPrivate
               primaryLanguage { name color }
-              url
             }
             contributions { totalCount }
           }
@@ -354,7 +439,7 @@ def fetch_github_data(username: str, token: str | None) -> dict[str, Any]:
             {
                 "name": name,
                 "pct": round(size * 100.0 / total_lang_bytes, 1),
-                "color": LANG_COLORS.get(name, "#8B978F"),
+                "color": LANG_COLORS.get(name, "#64748B"),
             }
             for name, size in top_langs
         ]
@@ -371,7 +456,7 @@ def fetch_github_data(username: str, token: str | None) -> dict[str, Any]:
                     "forks": repo["forkCount"],
                     "commits": item["contributions"]["totalCount"],
                     "lang": (repo.get("primaryLanguage") or {}).get("name", "Code"),
-                    "lang_color": (repo.get("primaryLanguage") or {}).get("color") or "#8B978F",
+                    "lang_color": (repo.get("primaryLanguage") or {}).get("color") or "#64748B",
                 }
             )
         contrib_repos.sort(key=lambda r: r["commits"], reverse=True)
@@ -414,10 +499,10 @@ def demo_github_data() -> dict[str, Any]:
             {"name": "Go", "pct": 5.5, "color": LANG_COLORS["Go"]},
         ],
         "top_repos": [
-            {"name": "Mellow-Tools", "stars": 18, "forks": 4, "commits": 146, "lang": "TypeScript", "lang_color": "#3178C6"},
-            {"name": "Poketwo-Helper", "stars": 24, "forks": 7, "commits": 112, "lang": "JavaScript", "lang_color": "#F1E05A"},
-            {"name": "Commit-Roaster", "stars": 12, "forks": 2, "commits": 64, "lang": "Go", "lang_color": "#00ADD8"},
-            {"name": "PranayD1807", "stars": 6, "forks": 1, "commits": 39, "lang": "Python", "lang_color": "#3572A5"},
+            {"name": "Mellow-Tools", "stars": 18, "forks": 4, "commits": 146, "lang": "TypeScript", "lang_color": "#2563EB"},
+            {"name": "Poketwo-Helper", "stars": 24, "forks": 7, "commits": 112, "lang": "JavaScript", "lang_color": "#D9A400"},
+            {"name": "Commit-Roaster", "stars": 12, "forks": 2, "commits": 64, "lang": "Go", "lang_color": "#0097B2"},
+            {"name": "PranayD1807", "stars": 6, "forks": 1, "commits": 39, "lang": "Python", "lang_color": "#2B6CB0"},
         ],
     }
 
@@ -493,106 +578,231 @@ def demo_leetcode_data() -> dict[str, Any]:
 
 
 def gen_hero(t: dict[str, str]) -> str:
-    w, h = 840, 210
-    outer = chamfer_path(1, 1, w - 2, h - 2, cut=22)
-    grid_id = f"hero-grid-{abs(hash(t['bg'])) % 10000}"
+    w, h = 840, 224
+    outer = chamfer_path(1, 1, w - 5, h - 5, cut=22)
+    shadow = chamfer_path(4, 4, w - 5, h - 5, cut=22)
+    mode = t["mode"]
+    grid_id = f"hero-grid-{mode}"
+    clip_id = f"hero-clip-{mode}"
+    is_light = mode == "light"
+
+    # Strong dark header strip inside hero for light mode contrast
+    header_fill = "#0F1923" if is_light else "#121E2A"
+    sub_meta = "#DCE4EA" if is_light else t["muted"]
+    shadow_op = "0.18" if is_light else "0.55"
 
     role_svg_items = []
     total_dur = len(ROLE_LINES) * 3.6
     for i, line in enumerate(ROLE_LINES):
         delay = i * 3.6
         role_svg_items.append(
-            f'<text x="48" y="138" font-family="{FONT_MONO}" font-size="14" font-weight="600" '
+            f'<text x="46" y="150" font-family="{FONT_MONO}" font-size="13.5" font-weight="700" '
             f'letter-spacing="1.4" fill="{t["teal"]}" opacity="0" '
             f'style="animation: roleCycle {total_dur:.1f}s linear {delay:.1f}s infinite;">{esc(line)}</text>'
         )
 
-    pills = [("VIGOCARE", t["accent"]), ("ANDROID · KOTLIN", t["teal"]), ("FULL-STACK", t["border"])]
-    px = 48
+    pills = [(AGENT_NO, t["accent"]), (AGENT_ROLE, t["teal"]), ("VIGOCARE", t["border"])]
+    px = 46
     pill_svgs = []
     for label, col in pills:
-        pw = len(label) * 8 + 26
-        pill_path = chamfer_path(px, 160, pw, 26, cut=6)
+        pw = len(label) * 7.8 + 26
+        pill_path = chamfer_path(px, 172, pw, 26, cut=6)
         text_col = t["text"] if col == t["border"] else col
+        fill_col = t["surface"] if is_light else t["surface_alt"]
         pill_svgs.append(
-            f'<path d="{pill_path}" fill="{t["surface"]}" stroke="{col}" stroke-width="1.2"/>'
-            f'<text x="{px + pw / 2}" y="177" text-anchor="middle" font-family="{FONT_MONO}" '
-            f'font-size="10.5" font-weight="700" letter-spacing="1.2" fill="{text_col}">{esc(label)}</text>'
+            f'<path d="{pill_path}" fill="{fill_col}" stroke="{col}" stroke-width="1.3"/>'
+            f'<text x="{px + pw / 2}" y="189" text-anchor="middle" font-family="{FONT_MONO}" '
+            f'font-size="10" font-weight="800" letter-spacing="1.2" fill="{text_col}">{esc(label)}</text>'
         )
-        px += pw + 12
+        px += pw + 10
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(DISPLAY_NAME)}">
   <defs>
-    <pattern id="{grid_id}" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="{t['grid']}" stroke-width="1"/>
+    <clipPath id="{clip_id}"><path d="{outer}"/></clipPath>
+    <pattern id="{grid_id}" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M 26 0 L 0 0 0 26" fill="none" stroke="{t['grid']}" stroke-width="1"/>
     </pattern>
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="{t['accent']}" stop-opacity="0.02"/>
-      <stop offset="100%" stop-color="{t['teal']}" stop-opacity="0.08"/>
+    <linearGradient id="heroGrad-{mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="{'0.08' if is_light else '0.20'}"/>
+      <stop offset="60%" stop-color="{t['accent']}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="{t['teal']}" stop-opacity="{'0.10' if is_light else '0.12'}"/>
     </linearGradient>
     <style>
       @keyframes roleCycle {{
-        0% {{ opacity: 0; transform: translateY(4px); }}
+        0% {{ opacity: 0; transform: translateY(5px); }}
         6% {{ opacity: 1; transform: translateY(0); }}
         28% {{ opacity: 1; transform: translateY(0); }}
-        33.3% {{ opacity: 0; transform: translateY(-4px); }}
+        33.3% {{ opacity: 0; transform: translateY(-5px); }}
         100% {{ opacity: 0; }}
       }}
       @keyframes pulseDot {{
         0%, 100% {{ opacity: 1; }}
-        50% {{ opacity: 0.35; }}
+        50% {{ opacity: 0.3; }}
       }}
       @keyframes scanLine {{
-        0% {{ transform: translateX(-160px); opacity: 0; }}
-        20% {{ opacity: 0.5; }}
-        80% {{ opacity: 0.5; }}
-        100% {{ transform: translateX({w}px); opacity: 0; }}
+        0% {{ transform: translateX(-180px); opacity: 0; }}
+        15% {{ opacity: 0.85; }}
+        85% {{ opacity: 0.85; }}
+        100% {{ transform: translateX({w + 60}px); opacity: 0; }}
       }}
+      @keyframes spinSlow {{
+        from {{ transform: rotate(0deg); }}
+        to {{ transform: rotate(360deg); }}
+      }}
+      @keyframes pingRing {{
+        0% {{ transform: scale(0.75); opacity: 0.85; }}
+        100% {{ transform: scale(1.45); opacity: 0; }}
+      }}
+      .reticle-spin {{ transform-box: fill-box; transform-origin: center; animation: spinSlow 24s linear infinite; }}
+      .ping {{ transform-box: fill-box; transform-origin: center; animation: pingRing 2.4s ease-out infinite; }}
     </style>
   </defs>
 
+  <path d="{shadow}" fill="{t['shadow']}" opacity="{shadow_op}"/>
   <path d="{outer}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.5"/>
-  <path d="{outer}" fill="url(#{grid_id})" opacity="0.6"/>
-  <path d="{outer}" fill="url(#accentGrad)"/>
 
-  <rect x="1" y="1" width="7" height="{h - 23}" fill="{t['accent']}"/>
-  <polygon points="{w - 135},1 {w - 60},1 {w - 1},60 {w - 1},115" fill="{t['accent']}" opacity="0.10"/>
-  <polygon points="{w - 205},{h - 1} {w - 145},{h - 1} {w - 95},{h - 52} {w - 155},{h - 52}" fill="{t['teal']}" opacity="0.12"/>
-  <circle cx="{w - 90}" cy="112" r="36" fill="none" stroke="{t['border']}" stroke-width="1.2" stroke-dasharray="4 4"/>
-  <circle cx="{w - 90}" cy="112" r="20" fill="none" stroke="{t['accent']}" stroke-width="1.2" opacity="0.65"/>
-  <line x1="{w - 136}" y1="112" x2="{w - 44}" y2="112" stroke="{t['accent']}" stroke-width="1" opacity="0.45"/>
-  <line x1="{w - 90}" y1="66" x2="{w - 90}" y2="158" stroke="{t['accent']}" stroke-width="1" opacity="0.45"/>
+  <g clip-path="url(#{clip_id})">
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#{grid_id})" opacity="0.65"/>
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#heroGrad-{mode})"/>
 
-  <rect x="0" y="1" width="140" height="2.5" fill="{t['teal']}" style="animation: scanLine 5.5s ease-in-out infinite;"/>
+    <!-- Top dossier strip -->
+    <rect x="0" y="0" width="{w}" height="40" fill="{header_fill}"/>
+    <rect x="0" y="38" width="{w}" height="2" fill="{t['accent']}"/>
+    <rect x="0" y="0" width="8" height="{h}" fill="{t['accent']}"/>
 
-  <text x="48" y="42" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="2.2" fill="{t['accent']}">// AGENT PROFILE</text>
-  <text x="190" y="42" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.6" fill="{t['muted']}">CALLSIGN: {esc(CALLSIGN)}</text>
+    <!-- Watermark Agent Callsign -->
+    <text x="{w - 28}" y="198" text-anchor="end" font-family="{FONT_SANS}" font-size="68" font-weight="900" letter-spacing="8" fill="{t['border']}" opacity="{'0.38' if is_light else '0.32'}">{esc(CALLSIGN)}</text>
 
-  <circle cx="{w - 136}" cy="38" r="4" fill="{t['green']}" style="animation: pulseDot 2s ease-in-out infinite;"/>
-  <text x="{w - 126}" y="42" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="{t['green']}">ONLINE · READY</text>
+    <!-- Diagonal accents -->
+    <polygon points="{w - 150},40 {w - 70},40 {w},110 {w},160" fill="{t['accent']}" opacity="{'0.08' if is_light else '0.12'}"/>
+    <polygon points="{w - 220},{h} {w - 155},{h} {w - 105},{h - 52} {w - 170},{h - 52}" fill="{t['teal']}" opacity="{'0.10' if is_light else '0.14'}"/>
 
-  <text x="46" y="102" font-family="{FONT_SANS}" font-size="48" font-weight="900" letter-spacing="2" fill="{t['text']}">{esc(DISPLAY_NAME)}</text>
-  <rect x="48" y="112" width="110" height="3" fill="{t['accent']}"/>
-  <rect x="164" y="112" width="24" height="3" fill="{t['teal']}"/>
+    <!-- Animated scanning bar -->
+    <rect x="0" y="38" width="140" height="3" fill="{t['teal']}" style="animation: scanLine 5s ease-in-out infinite;"/>
+  </g>
+
+  <!-- Rotating tactical reticle -->
+  <g transform="translate({w - 104}, 122)">
+    <circle r="44" fill="none" stroke="{t['border']}" stroke-width="1.2" opacity="0.7"/>
+    <circle r="34" fill="none" stroke="{t['accent']}" stroke-width="1.5" stroke-dasharray="10 7" class="reticle-spin"/>
+    <circle r="22" fill="none" stroke="{t['teal']}" stroke-width="1.4" opacity="0.8"/>
+    <circle r="14" fill="none" stroke="{t['accent']}" stroke-width="1.5" class="ping"/>
+    <circle r="3.5" fill="{t['accent']}"/>
+    <line x1="-54" y1="0" x2="-28" y2="0" stroke="{t['accent']}" stroke-width="1.4"/>
+    <line x1="28" y1="0" x2="54" y2="0" stroke="{t['accent']}" stroke-width="1.4"/>
+    <line x1="0" y1="-54" x2="0" y2="-28" stroke="{t['accent']}" stroke-width="1.4"/>
+    <line x1="0" y1="28" x2="0" y2="54" stroke="{t['accent']}" stroke-width="1.4"/>
+  </g>
+
+  <!-- Top meta line -->
+  <text x="46" y="25" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="2.2" fill="#FF4655">// AGENT DOSSIER</text>
+  <text x="196" y="25" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.6" fill="{sub_meta}">CALLSIGN: {esc(CALLSIGN)}</text>
+
+  <circle cx="{w - 144}" cy="21" r="4" fill="#2CE59B" style="animation: pulseDot 1.8s ease-in-out infinite;"/>
+  <text x="{w - 134}" y="25" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#2CE59B">LOCKED IN · READY</text>
+
+  <!-- Name -->
+  <text x="44" y="108" font-family="{FONT_SANS}" font-size="48" font-weight="900" letter-spacing="2" fill="{t['text']}">{esc(DISPLAY_NAME)}</text>
+  <rect x="46" y="119" width="124" height="3.5" fill="{t['accent']}"/>
+  <rect x="176" y="119" width="28" height="3.5" fill="{t['teal']}"/>
+  <rect x="210" y="119" width="8" height="3.5" fill="{t['text']}" opacity="0.4"/>
 
   {"".join(role_svg_items)}
   {"".join(pill_svgs)}
 
-  {corner_brackets(w, h, pad=10, size=12, color=t['teal'])}
+  {corner_brackets(w - 4, h - 4, pad=10, size=11, color=t['teal'])}
+</svg>"""
+
+
+def gen_abilities(t: dict[str, str]) -> str:
+    """Valorant-style 4-slot Agent Abilities kit [Q] [E] [C] [X]."""
+    w, h = 840, 198
+    shell = tactical_card_shell(w, h, t, "// AGENT KIT · ABILITIES", cut=16, right_tag="Q · E · C · X LOADOUT")
+    mode = t["mode"]
+
+    card_w = 188
+    gap = 14
+    start_x = 22
+    slots = []
+    for i, ab in enumerate(ABILITIES):
+        is_ult = ab["key"] == "X"
+        x = start_x + i * (card_w + gap)
+        y = 50
+        ch = 128
+        accent = t["gold"] if is_ult else (t["accent"] if ab["key"] == "E" else t["teal"])
+        card_fill = t["surface"]
+        border_col = accent if is_ult else t["border"]
+        cp = chamfer_path(x, y, card_w, ch, cut=10)
+        kp = chamfer_path(x + 10, y + 10, 26, 22, cut=4)
+        desc_lines = wrap_text(ab["desc"], max_chars=24, max_lines=2)
+        desc_svg = "".join(
+            f'<text x="{x + 12}" y="{y + 84 + li * 13}" font-family="{FONT_SANS}" font-size="10.2" fill="{t["muted"]}">{esc(ln)}</text>'
+            for li, ln in enumerate(desc_lines)
+        )
+
+        # Ultimate charge pips (7 segments lighting up)
+        pips_svg = ""
+        if is_ult:
+            pip_els = []
+            for p_i in range(7):
+                px = x + 12 + p_i * 14
+                pip_els.append(
+                    f'<rect x="{px}" y="{y + ch - 18}" width="10" height="5" fill="{accent}" opacity="0.25" '
+                    f'style="animation: ultPip 2.8s ease-in-out {p_i * 0.16:.2f}s infinite;"/>'
+                )
+            pips_svg = "".join(pip_els)
+        else:
+            pips_svg = (
+                f'<rect x="{x + 12}" y="{y + ch - 18}" width="{card_w - 24}" height="4" fill="{t["bar_track"]}"/>'
+                f'<rect x="{x + 12}" y="{y + ch - 18}" width="84" height="4" fill="{accent}"/>'
+            )
+
+        icon_cls = ' class="ult-pulse"' if is_ult else ""
+        slots.append(
+            f'<path d="{cp}" fill="{card_fill}" stroke="{border_col}" stroke-width="{"1.6" if is_ult else "1.2"}"/>'
+            f'<path d="{kp}" fill="{t["key_bg"]}"/>'
+            f'<text x="{x + 23}" y="{y + 25}" text-anchor="middle" font-family="{FONT_MONO}" font-size="12" font-weight="900" fill="{t["key_text"]}">{esc(ab["key"])}</text>'
+            f'<text x="{x + 44}" y="{y + 21}" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="1" fill="{accent}">{esc(ab["type"])}</text>'
+            f'<text x="{x + 44}" y="{y + 32}" font-family="{FONT_MONO}" font-size="7.5" fill="{t["muted"]}">{esc(ab["tag"])}</text>'
+            f'<g{icon_cls}>{ability_icon(ab["key"], x + card_w - 28, y + 26, accent)}</g>'
+            f'<line x1="{x + 12}" y1="{y + 46}" x2="{x + card_w - 12}" y2="{y + 46}" stroke="{t["border"]}" stroke-width="1"/>'
+            f'<text x="{x + 12}" y="{y + 66}" font-family="{FONT_SANS}" font-size="13" font-weight="900" letter-spacing="0.6" fill="{t["text"]}">{esc(ab["name"])}</text>'
+            f'{desc_svg}'
+            f'{pips_svg}'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Agent Abilities Kit">
+  <defs>
+    <style>
+      @keyframes ultPip {{
+        0%, 100% {{ opacity: 0.28; }}
+        40%, 70% {{ opacity: 1; }}
+      }}
+      @keyframes ultPulse {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.55; }}
+      }}
+      .ult-pulse {{ animation: ultPulse 2.2s ease-in-out infinite; }}
+    </style>
+  </defs>
+  {shell}
+  {"".join(slots)}
 </svg>"""
 
 
 def gen_social_pill(label: str, sub: str, accent: str, t: dict[str, str]) -> str:
     w = max(136, len(label) * 9 + 46)
     h = 34
-    outer = chamfer_path(1, 1, w - 2, h - 2, cut=7)
+    outer = chamfer_path(1, 1, w - 3, h - 3, cut=7)
+    shadow = chamfer_path(3, 3, w - 3, h - 3, cut=7)
+    shadow_op = "0.14" if t["mode"] == "light" else "0.45"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">
+  <path d="{shadow}" fill="{t['shadow']}" opacity="{shadow_op}"/>
   <path d="{outer}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
-  <rect x="1" y="1" width="4" height="{h - 8}" fill="{accent}"/>
+  <rect x="1" y="1" width="4.5" height="{h - 9}" fill="{accent}"/>
   <polygon points="16,12 22,17 16,22" fill="{accent}"/>
-  <text x="30" y="21" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" letter-spacing="1.3" fill="{t['text']}">{esc(label)}</text>
-  <text x="{w - 10}" y="21" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{t['muted']}">{esc(sub)}</text>
+  <text x="30" y="21" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="1.2" fill="{t['text']}">{esc(label)}</text>
+  <text x="{w - 11}" y="21" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">{esc(sub)}</text>
 </svg>"""
 
 
@@ -617,45 +827,60 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     for idx, (label, val, col) in enumerate(metrics):
         col_i = idx % 3
         row_i = idx // 3
-        cx = 24 + col_i * 172
-        cy = 58 + row_i * 74
+        cx = 22 + col_i * 172
+        cy = 56 + row_i * 74
         p = chamfer_path(cx, cy, 158, 60, cut=8)
         cells.append(
-            f'<path d="{p}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
-            f'<rect x="{cx}" y="{cy}" width="3" height="24" fill="{col}"/>'
+            f'<path d="{p}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.2"/>'
+            f'<rect x="{cx}" y="{cy}" width="3.5" height="28" fill="{col}"/>'
             f'<text x="{cx + 14}" y="{cy + 20}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.1" fill="{t["muted"]}">{esc(label)}</text>'
-            f'<text x="{cx + 14}" y="{cy + 47}" font-family="{FONT_SANS}" font-size="24" font-weight="800" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{cx + 14}" y="{cy + 47}" font-family="{FONT_SANS}" font-size="24" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
         )
 
-    rx, ry, rw, rh = 550, 58, 266, 134
+    rx, ry, rw, rh = 548, 56, 266, 134
     rp = chamfer_path(rx, ry, rw, rh, cut=12)
     cur = gh["current_streak"]
     lng = gh["longest_streak"]
     ratio = min(1.0, cur / max(lng, 1)) if lng > 0 else 0.0
     circ = 2 * math.pi * 36
-    dash = circ * ratio
+    target_offset = circ * (1.0 - ratio)
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub Combat Record">
+  <defs>
+    <style>
+      @keyframes drawStreak {{
+        from {{ stroke-dashoffset: {circ:.1f}; }}
+        to {{ stroke-dashoffset: {target_offset:.1f}; }}
+      }}
+      @keyframes pulseLive {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.25; }}
+      }}
+      .streak-arc {{ animation: drawStreak 1.4s ease-out forwards; }}
+      .live-dot {{ animation: pulseLive 1.8s ease-in-out infinite; }}
+    </style>
+  </defs>
   {shell}
   {"".join(cells)}
 
-  <path d="{rp}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
-  <text x="{rx + 18}" y="{ry + 22}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{t['accent']}">ACTIVE STREAK</text>
-  <text x="{rx + rw - 16}" y="{ry + 22}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1" fill="{rank_color}">{esc(rank_name)}</text>
+  <path d="{rp}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.3"/>
+  <circle cx="{rx + 18}" cy="{ry + 18}" r="3.5" fill="{t['accent']}" class="live-dot"/>
+  <text x="{rx + 28}" y="{ry + 22}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['accent']}">ACTIVE STREAK</text>
+  <text x="{rx + rw - 16}" y="{ry + 22}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1" fill="{rank_color}">{esc(rank_name)}</text>
 
   <g transform="translate({rx + 66}, {ry + 78})">
-    <circle r="36" fill="none" stroke="{t['bar_track']}" stroke-width="6"/>
-    <circle r="36" fill="none" stroke="{t['accent']}" stroke-width="6"
-            stroke-dasharray="{dash:.1f} {circ:.1f}" stroke-linecap="butt"
-            transform="rotate(-90)"/>
+    <circle r="36" fill="none" stroke="{t['bar_track']}" stroke-width="7"/>
+    <circle r="36" fill="none" stroke="{t['accent']}" stroke-width="7"
+            stroke-dasharray="{circ:.1f}" stroke-dashoffset="{target_offset:.1f}"
+            transform="rotate(-90)" class="streak-arc"/>
     <text y="6" text-anchor="middle" font-family="{FONT_SANS}" font-size="24" font-weight="900" fill="{t['text']}">{cur}</text>
     <text y="21" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">DAYS</text>
   </g>
 
-  <text x="{rx + 124}" y="{ry + 62}" font-family="{FONT_MONO}" font-size="9.5" fill="{t['muted']}">LONGEST STREAK</text>
-  <text x="{rx + 124}" y="{ry + 83}" font-family="{FONT_SANS}" font-size="20" font-weight="800" fill="{t['teal']}">{lng} days</text>
-  <text x="{rx + 124}" y="{ry + 104}" font-family="{FONT_MONO}" font-size="9.5" fill="{t['muted']}">YEARLY CONTRIBS</text>
-  <text x="{rx + 124}" y="{ry + 123}" font-family="{FONT_SANS}" font-size="16" font-weight="800" fill="{t['text']}">{fmt_num(gh['cal_total'])}</text>
+  <text x="{rx + 124}" y="{ry + 62}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">LONGEST STREAK</text>
+  <text x="{rx + 124}" y="{ry + 83}" font-family="{FONT_SANS}" font-size="20" font-weight="900" fill="{t['teal']}">{lng} days</text>
+  <text x="{rx + 124}" y="{ry + 104}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">YEARLY CONTRIBS</text>
+  <text x="{rx + 124}" y="{ry + 123}" font-family="{FONT_SANS}" font-size="16" font-weight="900" fill="{t['text']}">{fmt_num(gh['cal_total'])}</text>
 </svg>"""
 
 
@@ -664,7 +889,7 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
     shell = tactical_card_shell(w, h, t, "// 02 · LOADOUT", cut=14, right_tag="TOP LANGS")
     langs = gh["langs"][:6]
 
-    bar_x, bar_y, bar_w, bar_h = 22, 54, w - 44, 10
+    bar_x, bar_y, bar_w, bar_h = 22, 54, w - 48, 10
     segs = []
     cur_x = bar_x
     for i, lg in enumerate(langs):
@@ -677,16 +902,26 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
     rows = []
     for i, lg in enumerate(langs):
         ry = 86 + i * 21
-        fill_w = max(4.0, (lg["pct"] / 100.0) * 186)
+        fill_w = max(4.0, (lg["pct"] / 100.0) * 182)
+        delay = i * 0.10
         rows.append(
             f'<rect x="22" y="{ry - 9}" width="8" height="8" fill="{lg["color"]}"/>'
-            f'<text x="38" y="{ry}" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" fill="{t["text"]}">{esc(lg["name"])}</text>'
-            f'<rect x="148" y="{ry - 8}" width="186" height="6" fill="{t["bar_track"]}"/>'
-            f'<rect x="148" y="{ry - 8}" width="{fill_w:.1f}" height="6" fill="{lg["color"]}"/>'
-            f'<text x="{w - 22}" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["muted"]}">{lg["pct"]:.1f}%</text>'
+            f'<text x="38" y="{ry}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["text"]}">{esc(lg["name"])}</text>'
+            f'<rect x="148" y="{ry - 8}" width="182" height="6.5" fill="{t["bar_track"]}"/>'
+            f'<rect x="148" y="{ry - 8}" width="{fill_w:.1f}" height="6.5" fill="{lg["color"]}" '
+            f'style="transform-box: fill-box; transform-origin: left center; animation: barGrow 0.9s ease-out {delay:.2f}s both;"/>'
+            f'<text x="{w - 26}" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["muted"]}">{lg["pct"]:.1f}%</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Languages">
+  <defs>
+    <style>
+      @keyframes barGrow {{
+        from {{ transform: scaleX(0); opacity: 0.4; }}
+        to {{ transform: scaleX(1); opacity: 1; }}
+      }}
+    </style>
+  </defs>
   {shell}
   <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" fill="{t['bar_track']}"/>
   {"".join(segs)}
@@ -722,17 +957,17 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
     for idx, (label, val, tier_name, color) in enumerate(badges):
         ci = idx % 3
         ri = idx // 3
-        bx = 22 + ci * 126
+        bx = 22 + ci * 124
         by = 54 + ri * 80
-        bp = chamfer_path(bx, by, 114, 68, cut=8)
-        cx, cy = bx + 57, by + 23
+        bp = chamfer_path(bx, by, 112, 68, cut=8)
+        cx, cy = bx + 56, by + 23
         hex_pts = f"{cx},{cy - 12} {cx + 11},{cy - 6} {cx + 11},{cy + 6} {cx},{cy + 12} {cx - 11},{cy + 6} {cx - 11},{cy - 6}"
         cells.append(
-            f'<path d="{bp}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.1" stroke-opacity="0.8"/>'
-            f'<polygon points="{hex_pts}" fill="{color}" fill-opacity="0.18" stroke="{color}" stroke-width="1.3"/>'
-            f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" fill="{color}">{esc(val)}</text>'
-            f'<text x="{cx}" y="{by + 48}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="0.8" fill="{t["text"]}">{esc(label)}</text>'
-            f'<text x="{cx}" y="{by + 60}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" letter-spacing="0.9" fill="{color}">{esc(tier_name)}</text>'
+            f'<path d="{bp}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.3" stroke-opacity="0.9"/>'
+            f'<polygon points="{hex_pts}" fill="{color}" fill-opacity="0.18" stroke="{color}" stroke-width="1.4"/>'
+            f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="900" fill="{color}">{esc(val)}</text>'
+            f'<text x="{cx}" y="{by + 48}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="800" letter-spacing="0.8" fill="{t["text"]}">{esc(label)}</text>'
+            f'<text x="{cx}" y="{by + 60}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="800" letter-spacing="0.9" fill="{color}">{esc(tier_name)}</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub Milestones">
@@ -750,17 +985,17 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
     for i, r in enumerate(repos):
         ci = i % 2
         ri = i // 2
-        rx = 22 + ci * 406
+        rx = 22 + ci * 404
         ry = 54 + ri * 66
-        rp = chamfer_path(rx, ry, 390, 54, cut=9)
+        rp = chamfer_path(rx, ry, 388, 54, cut=9)
         name = r["name"] if len(r["name"]) <= 26 else r["name"][:24] + ".."
         cards.append(
-            f'<path d="{rp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
-            f'<rect x="{rx}" y="{ry}" width="3.5" height="54" fill="{r["lang_color"]}"/>'
-            f'<text x="{rx + 16}" y="{ry + 24}" font-family="{FONT_MONO}" font-size="13" font-weight="700" fill="{t["text"]}">{esc(name)}</text>'
-            f'<text x="{rx + 16}" y="{ry + 42}" font-family="{FONT_MONO}" font-size="10" fill="{t["muted"]}">● {esc(r["lang"])}   ★ {r["stars"]}   ⑂ {r["forks"]}</text>'
-            f'<text x="{rx + 374}" y="{ry + 26}" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="800" fill="{t["accent"]}">{r["commits"]}</text>'
-            f'<text x="{rx + 374}" y="{ry + 41}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" letter-spacing="0.8" fill="{t["muted"]}">COMMITS</text>'
+            f'<path d="{rp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.2"/>'
+            f'<rect x="{rx}" y="{ry}" width="4" height="54" fill="{r["lang_color"]}"/>'
+            f'<text x="{rx + 16}" y="{ry + 24}" font-family="{FONT_MONO}" font-size="13" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
+            f'<text x="{rx + 16}" y="{ry + 42}" font-family="{FONT_MONO}" font-size="10" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}   ★ {r["stars"]}   ⑂ {r["forks"]}</text>'
+            f'<text x="{rx + 372}" y="{ry + 26}" text-anchor="end" font-family="{FONT_SANS}" font-size="17" font-weight="900" fill="{t["accent"]}">{r["commits"]}</text>'
+            f'<text x="{rx + 372}" y="{ry + 41}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="{t["muted"]}">COMMITS</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Contributed Repositories">
@@ -774,7 +1009,7 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
     shell = tactical_card_shell(w, h, t, "// 05 · AIM LAB", cut=14, right_tag=f"LC/{lc['username']}")
     total_pct = lc["solved_all"] / max(lc["total_all"], 1)
     circ = 2 * math.pi * 42
-    dash = circ * min(1.0, max(0.03, total_pct))
+    target_offset = circ * (1.0 - min(1.0, max(0.04, total_pct)))
 
     bars = [
         ("EASY", lc["easy"], lc["easy_total"], t["green"]),
@@ -784,22 +1019,38 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
     bar_svgs = []
     for i, (label, solved, total, col) in enumerate(bars):
         by = 86 + i * 40
-        bw = 212
+        bw = 210
         fw = max(4.0, (solved / max(total, 1)) * bw)
+        delay = i * 0.14
         bar_svgs.append(
-            f'<text x="172" y="{by}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{col}">{label}</text>'
-            f'<text x="384" y="{by}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{t["text"]}">{solved}<tspan fill="{t["muted"]}">/{total}</tspan></text>'
+            f'<text x="172" y="{by}" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" fill="{col}">{label}</text>'
+            f'<text x="382" y="{by}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" fill="{t["text"]}">{solved}<tspan fill="{t["muted"]}">/{total}</tspan></text>'
             f'<rect x="172" y="{by + 8}" width="{bw}" height="8" fill="{t["bar_track"]}"/>'
-            f'<rect x="172" y="{by + 8}" width="{fw:.1f}" height="8" fill="{col}"/>'
+            f'<rect x="172" y="{by + 8}" width="{fw:.1f}" height="8" fill="{col}" '
+            f'style="transform-box: fill-box; transform-origin: left center; animation: lcBar 1s ease-out {delay:.2f}s both;"/>'
         )
 
     rank_str = f"RANK #{fmt_num(lc['ranking'])}" if lc["ranking"] > 0 else "UNRANKED / ACTIVE"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="LeetCode Stats">
+  <defs>
+    <style>
+      @keyframes lcArc {{
+        from {{ stroke-dashoffset: {circ:.1f}; }}
+        to {{ stroke-dashoffset: {target_offset:.1f}; }}
+      }}
+      @keyframes lcBar {{
+        from {{ transform: scaleX(0); }}
+        to {{ transform: scaleX(1); }}
+      }}
+      .lc-arc {{ animation: lcArc 1.3s ease-out forwards; }}
+    </style>
+  </defs>
   {shell}
   <g transform="translate(88, 128)">
-    <circle r="42" fill="none" stroke="{t['bar_track']}" stroke-width="8"/>
-    <circle r="42" fill="none" stroke="{t['teal']}" stroke-width="8"
-            stroke-dasharray="{dash:.1f} {circ:.1f}" transform="rotate(-90)"/>
+    <circle r="42" fill="none" stroke="{t['bar_track']}" stroke-width="8.5"/>
+    <circle r="42" fill="none" stroke="{t['teal']}" stroke-width="8.5"
+            stroke-dasharray="{circ:.1f}" stroke-dashoffset="{target_offset:.1f}"
+            transform="rotate(-90)" class="lc-arc"/>
     <text y="6" text-anchor="middle" font-family="{FONT_SANS}" font-size="26" font-weight="900" fill="{t['text']}">{lc['solved_all']}</text>
     <text y="23" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{t['muted']}">SOLVED</text>
   </g>
@@ -814,19 +1065,41 @@ def gen_quote(t: dict[str, str]) -> str:
     quote, author = QUOTES[day_idx % len(QUOTES)]
     shell = tactical_card_shell(w, h, t, "// 06 · COMMS", cut=14, right_tag="DAILY LOG")
 
-    lines = wrap_text(f'"{quote}"', max_chars=36, max_lines=4)
+    lines = wrap_text(f'"{quote}"', max_chars=35, max_lines=4)
     start_y = 104 if len(lines) <= 3 else 92
     line_svgs = [
-        f'<text x="36" y="{start_y + i * 24}" font-family="{FONT_SANS}" font-size="16" font-weight="600" fill="{t["text"]}">{esc(line)}</text>'
+        f'<text x="34" y="{start_y + i * 24}" font-family="{FONT_SANS}" font-size="16" font-weight="700" fill="{t["text"]}">{esc(line)}</text>'
         for i, line in enumerate(lines)
     ]
 
+    # Tactical radio equalizer bars
+    eq_bars = []
+    for i, bh in enumerate((6, 12, 8, 14, 9)):
+        eq_bars.append(
+            f'<rect x="{w - 58 + i * 6}" y="{188 - bh}" width="3.5" height="{bh}" fill="{t["teal"]}" '
+            f'style="transform-box: fill-box; transform-origin: bottom center; animation: eqBounce 1.4s ease-in-out {i * 0.15:.2f}s infinite;"/>'
+        )
+
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Daily Dev Quote">
+  <defs>
+    <style>
+      @keyframes eqBounce {{
+        0%, 100% {{ transform: scaleY(0.45); }}
+        50% {{ transform: scaleY(1.0); }}
+      }}
+      @keyframes blinkCursor {{
+        0%, 49% {{ opacity: 1; }}
+        50%, 100% {{ opacity: 0; }}
+      }}
+    </style>
+  </defs>
   {shell}
-  <text x="26" y="72" font-family="{FONT_MONO}" font-size="26" font-weight="900" fill="{t['accent']}" opacity="0.75">»</text>
+  <text x="24" y="72" font-family="{FONT_MONO}" font-size="26" font-weight="900" fill="{t['accent']}">»</text>
   {"".join(line_svgs)}
-  <line x1="36" y1="184" x2="72" y2="184" stroke="{t['teal']}" stroke-width="2"/>
-  <text x="82" y="188" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1" fill="{t['teal']}">{esc(author.upper())}</text>
+  <line x1="34" y1="184" x2="68" y2="184" stroke="{t['teal']}" stroke-width="2.5"/>
+  <text x="78" y="188" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="1" fill="{t['teal']}">{esc(author.upper())}</text>
+  <rect x="{78 + len(author) * 7.8 + 4}" y="178" width="7" height="11" fill="{t['accent']}" style="animation: blinkCursor 1s steps(1) infinite;"/>
+  {"".join(eq_bars)}
 </svg>"""
 
 
@@ -838,15 +1111,15 @@ def gen_techstack(t: dict[str, str]) -> str:
     for i, (cat, items) in enumerate(TECH_CATEGORIES):
         ry = 62 + i * 41
         rows.append(
-            f'<text x="24" y="{ry + 16}" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1" fill="{t["accent"]}">{esc(cat)}</text>'
+            f'<text x="24" y="{ry + 16}" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1" fill="{t["accent"]}">{esc(cat)}</text>'
         )
         px = 192
         for item in items:
             pw = max(62, len(item) * 7.6 + 20)
             p = chamfer_path(px, ry, pw, 26, cut=5)
             rows.append(
-                f'<path d="{p}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
-                f'<text x="{px + pw / 2}" y="{ry + 17}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["text"]}">{esc(item)}</text>'
+                f'<path d="{p}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.2"/>'
+                f'<text x="{px + pw / 2}" y="{ry + 17}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{t["text"]}">{esc(item)}</text>'
             )
             px += pw + 8
 
@@ -857,14 +1130,23 @@ def gen_techstack(t: dict[str, str]) -> str:
 
 
 def gen_article(t: dict[str, str]) -> str:
-    w, h = 840, 114
+    w, h = 840, 118
     shell = tactical_card_shell(w, h, t, "// 08 · INTEL BRIEF · MEDIUM", cut=14, right_tag="READ ARTICLE ↗")
+    btn_p = chamfer_path(w - 144, 58, 120, 34, cut=6)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Featured Medium Article">
+  <defs>
+    <style>
+      @keyframes ctaPulse {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.78; }}
+      }}
+    </style>
+  </defs>
   {shell}
-  <text x="24" y="68" font-family="{FONT_SANS}" font-size="17" font-weight="800" fill="{t['text']}">{esc(ARTICLE_TITLE)}</text>
-  <text x="24" y="92" font-family="{FONT_MONO}" font-size="11.5" fill="{t['muted']}">{esc(ARTICLE_SUB)}</text>
-  <rect x="{w - 134}" y="58" width="110" height="32" fill="{t['accent']}"/>
-  <text x="{w - 79}" y="79" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">OPEN INTEL</text>
+  <text x="24" y="70" font-family="{FONT_SANS}" font-size="17" font-weight="900" fill="{t['text']}">{esc(ARTICLE_TITLE)}</text>
+  <text x="24" y="94" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" fill="{t['muted']}">{esc(ARTICLE_SUB)}</text>
+  <path d="{btn_p}" fill="{t['accent']}" style="animation: ctaPulse 2.4s ease-in-out infinite;"/>
+  <text x="{w - 84}" y="79" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">OPEN INTEL</text>
 </svg>"""
 
 
@@ -892,6 +1174,7 @@ def main() -> None:
 
     for mode, t in THEMES.items():
         write_svg(out_dir, f"hero-{mode}.svg", gen_hero(t))
+        write_svg(out_dir, f"abilities-{mode}.svg", gen_abilities(t))
         write_svg(out_dir, f"social-linkedin-{mode}.svg", gen_social_pill("LINKEDIN", "↗", "#0A66C2", t))
         write_svg(out_dir, f"social-portfolio-{mode}.svg", gen_social_pill("PORTFOLIO", "↗", t["accent"], t))
         write_svg(out_dir, f"social-instagram-{mode}.svg", gen_social_pill("INSTAGRAM", "↗", "#E4405F", t))

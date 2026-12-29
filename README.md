@@ -46,6 +46,15 @@
   </a>
 </p>
 
+<br/>
+
+<!-- AGENT ABILITIES (Q / E / C / X) -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/abilities-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/abilities-light.svg" />
+  <img alt="Agent Abilities Kit" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/abilities-dark.svg" width="840" />
+</picture>
+
 </div>
 
 ---
