@@ -893,7 +893,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 412, 276
+    w, h = 412, 286
     langs = gh["langs"][:6]
 
     # Segmented overall distribution track (true % shares across top languages)
@@ -949,7 +949,7 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 412, 276
+    w, h = 412, 286
 
     def tier(val: int, th: tuple[int, int, int, int]) -> tuple[str, str]:
         if val >= th[3]:
