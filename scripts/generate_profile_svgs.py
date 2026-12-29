@@ -976,41 +976,54 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         ("YEARS", f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
     ]
 
-    tw, th = 110, 72
-    half = tw / 2  # 55
-    positions = [
-        (206, 42),
-        (151, 114),
-        (261, 114),
-        (96, 186),
-        (206, 186),
-        (316, 186),
-    ]
+    # Faceted metallic outer Act-Rank triangle frame + 3 symmetrical wing brackets
+    mode = t["mode"]
+    frame_stroke = "#CBD5E1" if mode == "dark" else "#334155"
+    wing_col = "#ECE8E1" if mode == "dark" else "#0F1923"
+    overall_name, overall_col = compute_rank(gh["total_commits"], gh["total_stars"], gh["total_prs"], gh["longest_streak"])
 
-    inv_coords = [(206, 114), (151, 186), (261, 186)]
+    # Slight vertical offset so apex + bottom tier label both breathe nicely
+    tw, th = 98, 64
+    half = tw / 2  # 49
+    positions = [
+        (206, 48),
+        (157, 112),
+        (255, 112),
+        (108, 176),
+        (206, 176),
+        (304, 176),
+    ]
+    inv_coords = [(206, 112), (157, 176), (255, 176)]
+
+    # Subtle faceted bevel gradients per card
     inv_svgs = []
     for (label, val, tier_name, color), (ix, iy) in zip(inv_badges, inv_coords):
         pts = f"{ix - half},{iy} {ix + half},{iy} {ix},{iy + th}"
+        # Subtle inner facet highlight on the left half (3D beveled prism feel)
+        left_facet = f"{ix - half + 2},{iy + 1} {ix},{iy + 1} {ix},{iy + th - 2}"
         r_uri = rank_icon_uri(tier_name)
         cls = ' class="tri-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
         inv_svgs.append(
-            f'<polygon points="{pts}" fill="{t["surface_alt"]}" stroke="{color}" stroke-width="1.4"{cls}/>'
-            f'<image href="{r_uri}" x="{ix - 10}" y="{iy + 5}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>'
-            f'<text x="{ix}" y="{iy + 38}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{ix}" y="{iy + 49}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.4" font-weight="800" letter-spacing="0.4" fill="{color}">{esc(label)}</text>'
+            f'<polygon points="{pts}" fill="{t["surface_alt"]}" stroke="{color}" stroke-width="1.3"{cls}/>'
+            f'<polygon points="{left_facet}" fill="#FFFFFF" opacity="{"0.05" if mode == "dark" else "0.28"}"/>'
+            f'<image href="{r_uri}" x="{ix - 9}" y="{iy + 5}" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{ix}" y="{iy + 34}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{ix}" y="{iy + 44}" text-anchor="middle" font-family="{FONT_MONO}" font-size="5.8" font-weight="800" letter-spacing="0.4" fill="{color}">{esc(label)}</text>'
         )
 
     tri_svgs = []
     for (label, val, tier_name, color), (cx, ty) in zip(badges, positions):
         by = ty + th
         pts = f"{cx},{ty} {cx + half},{by} {cx - half},{by}"
+        left_facet = f"{cx},{ty + 2} {cx},{by - 1} {cx - half + 2},{by - 1}"
         r_uri = rank_icon_uri(tier_name)
         cls = ' class="tri-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
         tri_svgs.append(
-            f'<polygon points="{pts}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.5"{cls}/>'
-            f'<image href="{r_uri}" x="{cx - 12}" y="{ty + 14}" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>'
-            f'<text x="{cx}" y="{ty + 52}" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{cx}" y="{ty + 64}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="800" letter-spacing="0.6" fill="{color}">{esc(label)}</text>'
+            f'<polygon points="{pts}" fill="{t["surface"]}" stroke="{color}" stroke-width="1.4"{cls}/>'
+            f'<polygon points="{left_facet}" fill="#FFFFFF" opacity="{"0.06" if mode == "dark" else "0.35"}"/>'
+            f'<image href="{r_uri}" x="{cx - 11}" y="{ty + 13}" width="22" height="22" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{cx}" y="{ty + 46}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{cx}" y="{ty + 57}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.8" font-weight="800" letter-spacing="0.5" fill="{color}">{esc(label)}</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Act Rank Milestones">
@@ -1021,10 +1034,28 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
     </style>
   </defs>
   <rect x="0" y="0" width="{w}" height="{h}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1"/>
-  <text x="16" y="24" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// MILESTONES</text>
-  <text x="{w - 16}" y="24" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{t['muted']}">ALL-TIME · INCL. PRIVATE</text>
+  <text x="16" y="23" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// MILESTONES</text>
+  <text x="{w - 16}" y="23" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" font-weight="700" fill="{t['muted']}">ALL-TIME · INCL. PRIVATE</text>
+
+  <!-- Official Act-Rank styled outer bevel frame + apex tick -->
+  <line x1="206" y1="28" x2="206" y2="36" stroke="{frame_stroke}" stroke-width="2" opacity="0.65"/>
+  <polygon points="206,38 368,246 44,246" fill="none" stroke="{frame_stroke}" stroke-width="3.2" opacity="0.28"/>
+  <polygon points="206,42 362,243 50,243" fill="none" stroke="{overall_col}" stroke-width="1.2" opacity="0.55"/>
+
+  <!-- Left, right & bottom angled wing brackets -->
+  <path d="M 122,94 L 114,98 L 62,166 L 68,173" fill="none" stroke="{wing_col}" stroke-width="2.2" opacity="0.72"/>
+  <path d="M 290,94 L 298,98 L 350,166 L 344,173" fill="none" stroke="{wing_col}" stroke-width="2.2" opacity="0.72"/>
+  <path d="M 164,251 L 172,256 L 240,256 L 248,251" fill="none" stroke="{wing_col}" stroke-width="2.2" opacity="0.72"/>
+
+  <!-- Side wing diamond accents -->
+  <polygon points="82,132 86,136 82,140 78,136" fill="{overall_col}"/>
+  <polygon points="330,132 334,136 330,140 326,136" fill="{overall_col}"/>
+
   {"".join(inv_svgs)}
   {"".join(tri_svgs)}
+
+  <!-- Bottom Act-Rank tier readout -->
+  <text x="206" y="270" text-anchor="middle" font-family="{FONT_SANS}" font-size="11" font-weight="900" letter-spacing="2" fill="{overall_col}">{esc(overall_name)}</text>
 </svg>"""
 
 
