@@ -925,16 +925,20 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
     badges = [
         ("COMMITS", fmt_num(gh["total_commits"]), *tier(gh["total_commits"], (250, 750, 1500, 3000))),
         ("STARS", fmt_num(gh["total_stars"]), *tier(gh["total_stars"], (10, 30, 75, 200))),
-        ("PRS", fmt_num(gh["total_prs"]), *tier(gh["total_prs"], (20, 50, 120, 250))),
+        ("PULL REQ", fmt_num(gh["total_prs"]), *tier(gh["total_prs"], (20, 50, 120, 250))),
         ("REPOS", fmt_num(gh["total_repos"]), *tier(gh["total_repos"], (5, 15, 30, 50))),
         ("STREAK", f"{gh['longest_streak']}d", *tier(gh["longest_streak"], (10, 30, 60, 120))),
         ("FOLLOW", fmt_num(gh["followers"]), *tier(gh["followers"], (10, 25, 75, 200))),
     ]
 
-    # True tessellated triangle geometry: each upright △ is 110px wide x 72px tall!
-    # Row 1: 1 △ centered at x=206, top=42..114
-    # Row 2: 2 △ at x=151 & x=261, top=114..186 (with 1 inverted ▽ connector at x=206!)
-    # Row 3: 3 △ at x=96, 206, 316, top=186..258 (with 2 inverted ▽ connectors at x=151, 261!)
+    # Real stats for the 3 inverted ▽ triangles so zero triangles are empty
+    years_active = max(1, dt.datetime.now(dt.timezone.utc).year - int(gh.get("since_year", 2021)))
+    inv_badges = [
+        ("CONTRIBS", fmt_num(gh["cal_total"]), *tier(gh["cal_total"], (300, 900, 1800, 3500))),
+        ("ISSUES", fmt_num(gh["total_issues"]), *tier(gh["total_issues"], (10, 25, 60, 120))),
+        ("YEARS", f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
+    ]
+
     tw, th = 110, 72
     half = tw / 2  # 55
     positions = [
@@ -946,14 +950,15 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
         (316, 186),
     ]
 
-    # Inverted filler triangles between upright tiles (authentic Act-Rank tessellation!)
     inv_coords = [(206, 114), (151, 186), (261, 186)]
     inv_svgs = []
-    for ix, iy in inv_coords:
+    for (label, val, tier_name, color), (ix, iy) in zip(inv_badges, inv_coords):
         pts = f"{ix - half},{iy} {ix + half},{iy} {ix},{iy + th}"
+        cls = ' class="tri-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
         inv_svgs.append(
-            f'<polygon points="{pts}" fill="{t["surface_alt"]}" stroke="{t["border"]}" stroke-width="1"/>'
-            f'<polygon points="{ix},{iy + 20} {ix + 6},{iy + 27} {ix},{iy + 34} {ix - 6},{iy + 27}" fill="{t["accent"]}" opacity="0.35"/>'
+            f'<polygon points="{pts}" fill="{t["surface_alt"]}" stroke="{color}" stroke-width="1.3"{cls}/>'
+            f'<text x="{ix}" y="{iy + 24}" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{ix}" y="{iy + 37}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.8" font-weight="800" letter-spacing="0.5" fill="{color}">{esc(label)}</text>'
         )
 
     tri_svgs = []
@@ -969,7 +974,7 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
             f'<text x="{cx}" y="{ty + 64}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="800" letter-spacing="0.6" fill="{color}">{esc(label)}</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Act Rank Triangle Pyramid">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Act Rank Milestones">
   <defs>
     <style>
       @keyframes triGlow {{ 0%, 100% {{ stroke-opacity: 0.7; }} 50% {{ stroke-opacity: 1; }} }}
@@ -978,7 +983,7 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
   </defs>
   <rect x="0" y="0" width="{w}" height="{h}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1"/>
   <text x="16" y="24" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// MILESTONES</text>
-  <text x="{w - 16}" y="24" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME BADGES</text>
+  <text x="{w - 16}" y="24" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{t['muted']}">ALL-TIME · INCL. PRIVATE</text>
   {"".join(inv_svgs)}
   {"".join(tri_svgs)}
 </svg>"""
@@ -1027,36 +1032,36 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 8. LEETCODE — Full-Width Horizontal "THE RANGE" Strip (840x154)
+# 8. LEETCODE — Compact Vertical Target Card (412x232, restored)
 # ---------------------------------------------------------------------------
 
 
 def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 840, 154
+    w, h = 412, 232
     total_pct = lc["solved_all"] / max(lc["total_all"], 1)
-    circ = 2 * math.pi * 42
+    circ = 2 * math.pi * 46
     offset = circ * (1.0 - min(1.0, max(0.05, total_pct)))
+    rank_suffix = f" · #{fmt_num(lc['ranking'])}" if lc["ranking"] > 0 else ""
 
     bars = [
-        ("EASY", lc["easy"], lc["easy_total"], t["green"], 204),
-        ("MEDIUM", lc["medium"], lc["medium_total"], t["amber"], 420),
-        ("HARD", lc["hard"], lc["hard_total"], t["red_bar"], 636),
+        ("EASY", lc["easy"], lc["easy_total"], t["green"]),
+        ("MEDIUM", lc["medium"], lc["medium_total"], t["amber"]),
+        ("HARD", lc["hard"], lc["hard_total"], t["red_bar"]),
     ]
     bar_svgs = []
-    for i, (label, solved, total, col, bx) in enumerate(bars):
-        bw = 180
+    for i, (label, solved, total, col) in enumerate(bars):
+        by = 92 + i * 44
+        bw = 200
         fw = max(6.0, (solved / max(total, 1)) * bw)
         bar_svgs.append(
-            f'<text x="{bx}" y="78" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1" fill="{col}">{label}</text>'
-            f'<text x="{bx + bw}" y="78" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" fill="{t["text"]}">{solved}<tspan font-family="{FONT_MONO}" font-size="10" fill="{t["muted"]}">/{total}</tspan></text>'
-            f'<rect x="{bx}" y="90" width="{bw}" height="9" fill="{t["bar_track"]}"/>'
-            f'<rect x="{bx}" y="90" width="{fw:.1f}" height="9" fill="{col}" '
+            f'<text x="184" y="{by}" font-family="{FONT_MONO}" font-size="10" font-weight="800" fill="{col}">{label}</text>'
+            f'<text x="384" y="{by}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="800" fill="{t["text"]}">{solved}<tspan fill="{t["muted"]}">/{total}</tspan></text>'
+            f'<rect x="184" y="{by + 8}" width="{bw}" height="7" fill="{t["bar_track"]}"/>'
+            f'<rect x="184" y="{by + 8}" width="{fw:.1f}" height="7" fill="{col}" '
             f'style="transform-box: fill-box; transform-origin: left center; animation: rngBar 1s ease-out {i * 0.14:.2f}s both;"/>'
-            f'<text x="{bx}" y="116" font-family="{FONT_MONO}" font-size="9" fill="{t["muted"]}">{round(solved * 100 / max(total, 1), 1)}% CLEARED</text>'
         )
 
-    rank_suffix = f" · RANK #{fmt_num(lc['ranking'])}" if lc["ranking"] > 0 else ""
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="The Range LeetCode Stats">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="LeetCode Stats">
   <defs>
     <style>
       @keyframes rngArc {{ from {{ stroke-dashoffset: {circ:.1f}; }} to {{ stroke-dashoffset: {offset:.1f}; }} }}
@@ -1064,49 +1069,62 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
       .rng-arc {{ animation: rngArc 1.3s ease-out forwards; }}
     </style>
   </defs>
-  <rect x="2" y="2" width="{w - 4}" height="{h - 4}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
-  <rect x="2" y="2" width="{w - 4}" height="3" fill="{t['teal']}"/>
-  <text x="24" y="30" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['teal']}">// LEETCODE · PROBLEM SOLVING</text>
-  <text x="{w - 24}" y="30" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{t['muted']}">LC/{esc(lc['username'])}{esc(rank_suffix)}</text>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
+  <rect x="1" y="1" width="{w - 2}" height="3" fill="{t['teal']}"/>
+  <text x="20" y="28" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['teal']}">// LEETCODE</text>
+  <text x="{w - 20}" y="28" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">LC/{esc(lc['username'])}{esc(rank_suffix)}</text>
 
-  <g transform="translate(106, 92)">
-    <circle r="48" fill="none" stroke="{t['border_soft']}" stroke-width="1"/>
-    <circle r="42" fill="none" stroke="{t['bar_track']}" stroke-width="7.5"/>
-    <circle r="42" fill="none" stroke="{t['teal']}" stroke-width="7.5" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{offset:.1f}" transform="rotate(-90)" class="rng-arc"/>
-    <circle r="28" fill="none" stroke="{t['accent']}" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
-    <text y="6" text-anchor="middle" font-family="{FONT_SANS}" font-size="24" font-weight="900" fill="{t['text']}">{lc['solved_all']}</text>
-    <text y="21" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="1" fill="{t['muted']}">SOLVED</text>
+  <g transform="translate(92, 134)">
+    <circle r="60" fill="none" stroke="{t['border_soft']}" stroke-width="1"/>
+    <circle r="46" fill="none" stroke="{t['bar_track']}" stroke-width="8"/>
+    <circle r="46" fill="none" stroke="{t['teal']}" stroke-width="8" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{offset:.1f}" transform="rotate(-90)" class="rng-arc"/>
+    <circle r="32" fill="none" stroke="{t['accent']}" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+    <line x1="-66" y1="0" x2="-52" y2="0" stroke="{t['accent']}" stroke-width="1.2"/>
+    <line x1="52" y1="0" x2="66" y2="0" stroke="{t['accent']}" stroke-width="1.2"/>
+    <line x1="0" y1="-66" x2="0" y2="-52" stroke="{t['accent']}" stroke-width="1.2"/>
+    <line x1="0" y1="52" x2="0" y2="66" stroke="{t['accent']}" stroke-width="1.2"/>
+    <text y="6" text-anchor="middle" font-family="{FONT_SANS}" font-size="26" font-weight="900" fill="{t['text']}">{lc['solved_all']}</text>
+    <text y="22" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">SOLVED</text>
   </g>
+  <text x="184" y="64" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{t['muted']}">PROBLEM SOLVING</text>
   {"".join(bar_svgs)}
 </svg>"""
 
 
 # ---------------------------------------------------------------------------
-# 9. QUOTE — Full-Width Open Radio Transmission Strip (840x94)
+# 9. QUOTE — Compact Radio Comms Card (412x232, restored)
 # ---------------------------------------------------------------------------
 
 
 def gen_quote(t: dict[str, str]) -> str:
-    w, h = 840, 94
+    w, h = 412, 232
     day_idx = dt.datetime.now(dt.timezone.utc).timetuple().tm_yday
     quote, author = QUOTES[day_idx % len(QUOTES)]
+    lines = wrap_text(f'"{quote}"', max_chars=34, max_lines=4)
+    start_y = 108 if len(lines) <= 3 else 94
+    line_svgs = [
+        f'<text x="28" y="{start_y + i * 26}" font-family="{FONT_SANS}" font-size="16.5" font-weight="700" fill="{t["text"]}">{esc(line)}</text>'
+        for i, line in enumerate(lines)
+    ]
     eq = [
-        f'<rect x="{w - 42 + i * 6}" y="{58 - bh}" width="3.5" height="{bh}" fill="{t["teal"]}" '
+        f'<rect x="{w - 50 + i * 6}" y="{198 - bh}" width="3.5" height="{bh}" fill="{t["teal"]}" '
         f'style="transform-box: fill-box; transform-origin: bottom center; animation: eq 1.4s ease-in-out {i * 0.15:.2f}s infinite;"/>'
         for i, bh in enumerate((6, 14, 9, 16, 10))
     ]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Tac-Timeout Comms Quote">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Daily Dev Quote">
   <defs>
     <style>
       @keyframes eq {{ 0%, 100% {{ transform: scaleY(0.4); }} 50% {{ transform: scaleY(1); }} }}
       @keyframes cur {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
     </style>
   </defs>
-  <rect x="4" y="10" width="4" height="{h - 20}" fill="{t['accent']}"/>
-  <text x="24" y="26" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// DAILY DEV QUOTE</text>
-  <text x="24" y="54" font-family="{FONT_SANS}" font-size="16" font-weight="700" fill="{t['text']}">"{esc(quote)}"</text>
-  <text x="24" y="76" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1" fill="{t['teal']}">— {esc(author.upper())}</text>
-  <rect x="{24 + len(author) * 7.6 + 22}" y="66" width="7" height="11" fill="{t['accent']}" style="animation: cur 1s steps(1) infinite;"/>
+  <rect x="6" y="18" width="4" height="{h - 36}" fill="{t['accent']}"/>
+  <text x="28" y="34" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">// DAILY DEV QUOTE</text>
+  <line x1="28" y1="48" x2="{w - 16}" y2="48" stroke="{t['border']}" stroke-width="1"/>
+  {"".join(line_svgs)}
+  <line x1="28" y1="194" x2="58" y2="194" stroke="{t['teal']}" stroke-width="2.5"/>
+  <text x="68" y="198" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="1" fill="{t['teal']}">{esc(author.upper())}</text>
+  <rect x="{68 + len(author) * 7.8 + 4}" y="188" width="7" height="11" fill="{t['accent']}" style="animation: cur 1s steps(1) infinite;"/>
   {"".join(eq)}
 </svg>"""
 

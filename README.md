@@ -111,23 +111,27 @@
 
 <br/><br/>
 
-<!-- 05. THE RANGE (LEETCODE) -->
-<a href="https://leetcode.com/u/Mellow-XD/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-light.svg" />
-    <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="840" />
-  </picture>
-</a>
-
-<br/><br/>
-
-<!-- 06. TAC-TIMEOUT COMMS (QUOTE) -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-light.svg" />
-  <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="840" />
-</picture>
+<!-- 05. LEETCODE + 06. DAILY DEV QUOTE -->
+<table>
+  <tr>
+    <td align="center" valign="top">
+      <a href="https://leetcode.com/u/Mellow-XD/">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-light.svg" />
+          <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="412" />
+        </picture>
+      </a>
+    </td>
+    <td align="center" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" />
+        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-light.svg" />
+        <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="412" />
+      </picture>
+    </td>
+  </tr>
+</table>
 
 <br/>
 
@@ -155,11 +159,11 @@
 
 ### `// FEATURED DEPLOYMENTS`
 
-| Project | Description | Tech Stack | Link |
-| :--- | :--- | :--- | :---: |
-| **[Mellow Tools](https://mellow-tools.vercel.app/)** | Full-stack productivity toolkit featuring templates, notes, and an admin panel. | Next.js, TypeScript, Tailwind CSS | [Live ↗](https://mellow-tools.vercel.app/) |
-| **[Poketwo-Helper](https://github.com/PranayD1807/Poketwo-Helper)** | Multi-account Discord utility bot handling automated workflows (98k+ messages processed). | Node.js, Express.js | [Repo ↗](https://github.com/PranayD1807/Poketwo-Helper) |
-| **[Commit-Roaster](https://github.com/PranayD1807/Commit-Roaster)** | Fun CLI tool to roast your Git commits. | Go | [Repo ↗](https://github.com/PranayD1807/Commit-Roaster) |
+| Mode | Project | Description | Tech Stack | Link |
+| :--- | :--- | :--- | :--- | :---: |
+| `COMPETITIVE` | **[Mellow Tools](https://mellow-tools.vercel.app/)** | Full-stack productivity toolkit featuring templates, notes, and an admin panel. | Next.js, TypeScript, Tailwind CSS | [Live ↗](https://mellow-tools.vercel.app/) |
+| `SWIFTPLAY` | **[Poketwo-Helper](https://github.com/PranayD1807/Poketwo-Helper)** | Multi-account Discord utility bot handling automated workflows (98k+ messages processed). | Node.js, Express.js | [Repo ↗](https://github.com/PranayD1807/Poketwo-Helper) |
+| `SPIKE RUSH` | **[Commit-Roaster](https://github.com/PranayD1807/Commit-Roaster)** | Fun CLI tool to roast your Git commits. | Go | [Repo ↗](https://github.com/PranayD1807/Commit-Roaster) |
 
 ---
 
