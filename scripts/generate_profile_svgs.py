@@ -253,6 +253,10 @@ def spike_icon_uri() -> str:
     return load_asset_data_uri("spike.png")
 
 
+def act_rank_border_uri() -> str:
+    return load_asset_data_uri("act_rank_border.png")
+
+
 def map_banner_uri(map_slug: str) -> str:
     p = ASSETS_DIR / f"maps/{map_slug}.jpg"
     if not p.exists():
@@ -945,19 +949,14 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <rect x="2" y="50" width="60" height="2.5" fill="{t['accent']}"/>
   <rect x="776" y="50" width="60" height="2.5" fill="{overall_col}"/>
 
-  <!-- Left: Exact Equilateral Overall Rank Triangle -->
-  <line x1="{tcx:.1f}" y1="56" x2="{tcx:.1f}" y2="64" stroke="{wing_col}" stroke-width="2" opacity="0.7"/>
-  <polygon points="{tri_outer}" fill="{frame_inner}" stroke="{frame_outer}" stroke-width="2"/>
-  <polygon points="{tri_inner}" fill="{t['surface']}" stroke="{overall_col}" stroke-width="1.4" class="tri-rim"/>
-  <line x1="{l1[0]:.1f}" y1="{l1[1]:.1f}" x2="{l2[0]:.1f}" y2="{l2[1]:.1f}" stroke="{wing_col}" stroke-width="2" opacity="0.75"/>
-  <line x1="{r1[0]:.1f}" y1="{r1[1]:.1f}" x2="{r2[0]:.1f}" y2="{r2[1]:.1f}" stroke="{wing_col}" stroke-width="2" opacity="0.75"/>
-  <polygon points="{lmid[0]:.1f},{lmid[1] - 4:.1f} {lmid[0] + 4:.1f},{lmid[1]:.1f} {lmid[0]:.1f},{lmid[1] + 4:.1f} {lmid[0] - 4:.1f},{lmid[1]:.1f}" fill="{overall_col}"/>
-  <polygon points="{rmid[0]:.1f},{rmid[1] - 4:.1f} {rmid[0] + 4:.1f},{rmid[1]:.1f} {rmid[0]:.1f},{rmid[1] + 4:.1f} {rmid[0] - 4:.1f},{rmid[1]:.1f}" fill="{overall_col}"/>
-
-  <circle cx="{tcx:.1f}" cy="166" r="38" fill="{overall_col}" class="tier-halo"/>
-  <image href="{rank_icon_uri(overall_name)}" x="{tcx - 28:.1f}" y="138" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>
-  <text x="{tcx:.1f}" y="216" text-anchor="middle" font-family="{FONT_SANS}" font-size="16" font-weight="900" letter-spacing="1.8" fill="{overall_col}">{esc(overall_name)}</text>
-  <text x="{tcx:.1f}" y="231" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" letter-spacing="1.3" fill="{t['muted']}">OVERALL TIER</text>
+  <!-- Left: Official Valorant Act-Rank Level 5 border framing Overall Rank -->
+  <g>
+    <image href="{act_rank_border_uri()}" x="{tcx - 102:.1f}" y="56" width="204" height="204" preserveAspectRatio="xMidYMid meet" class="tri-rim"/>
+    <circle cx="{tcx:.1f}" cy="172" r="36" fill="{overall_col}" class="tier-halo"/>
+    <image href="{rank_icon_uri(overall_name)}" x="{tcx - 26:.1f}" y="140" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>
+    <text x="{tcx:.1f}" y="206" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" letter-spacing="1.6" fill="{overall_col}">{esc(overall_name)}</text>
+    <text x="{tcx:.1f}" y="219" text-anchor="middle" font-family="{FONT_MONO}" font-size="7" font-weight="800" letter-spacing="1.2" fill="{t['muted']}">OVERALL TIER</text>
+  </g>
 
   <!-- Right: Wide Horizontal Coding Streak Spike panel -->
   <path d="{sp}" fill="{t['surface']}" stroke="{t['accent']}" stroke-width="1.5"/>
