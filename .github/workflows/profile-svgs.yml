@@ -38,7 +38,6 @@ jobs:
         with:
           github_user_name: PranayD1807
           outputs: |
-            dist/github-contribution-grid-snake.svg?color_snake=%23DC2638&color_dots=%23E6E3DC,%2399E6DC,%232DD4BF,%230D9488,%23115E59&color_dot_border=%23FAFAF8
             dist/github-contribution-grid-snake-dark.svg?color_snake=%23FF4655&color_dots=%23111C26,%230D3D38,%230F766E,%2314B8A6,%232DD4BF&color_dot_border=%230B1218
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
