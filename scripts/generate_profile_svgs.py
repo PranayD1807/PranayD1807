@@ -285,23 +285,28 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
 
 
 def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
-    """Real official Valorant Spike model embedded locally with subtle detonation pulse rings."""
+    """Wiki-accurate Valorant Spike animation:
+    - Slow->fast pulse phases -> closing white sphere (final 7s cue)
+    - Expanding dark blast sphere + crimson edge rim
+    """
     return f"""
   <g transform="translate({cx}, {cy})">
-    <!-- 3D Isometric ground plane rings beneath the Spike -->
+    <!-- 3D Isometric blast-radius / audio warning ring -->
     <g transform="translate(0, 32) scale(1, 0.34)">
-      <circle r="52" fill="none" stroke="{teal}" stroke-width="1.3" stroke-dasharray="5 6" opacity="0.45"/>
-      <circle r="40" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
-      <circle r="28" fill="none" stroke="#ECE8E1" stroke-width="2.2" class="det-wave-2"/>
+      <circle r="54" fill="none" stroke="{teal}" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.4"/>
+      <circle r="46" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
     </g>
 
-    <!-- Soft detonation sphere glow -->
-    <circle cy="2" r="42" fill="{accent}" class="det-flash"/>
+    <!-- Closing white warning sphere (final 7-second phase) -->
+    <circle cy="2" r="46" fill="none" stroke="#ECE8E1" stroke-width="1.8" class="closing-sphere"/>
 
     <!-- Official Valorant Spike asset -->
     <g class="spike-float">
       <image href="{spike_icon_uri()}" x="-40" y="-44" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
     </g>
+
+    <!-- Expanding black detonation sphere with crisp crimson/white rim -->
+    <circle cy="2" r="44" fill="#05080C" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
   </g>
 """
 
@@ -769,42 +774,37 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     sx, sy, sw, sh = 524, 18, 294, 230
     sp = chamfer_path(sx, sy, sw, sh, cut=18)
 
+    streak_ratio = min(1.0, gh["current_streak"] / max(gh["longest_streak"], 1)) if gh["longest_streak"] > 0 else 0.0
+    streak_bar_w = sw - 48
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Scoreboard and Planted Spike Streak">
   <defs>
     <style>
       @keyframes rowSlide {{ from {{ opacity: 0; transform: translateX(-8px); }} to {{ opacity: 1; transform: translateX(0); }} }}
-      @keyframes spikeFloat {{
-        0%, 100% {{ transform: translateY(0px); }}
-        50% {{ transform: translateY(-4px); }}
+      @keyframes spikeFloat {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
+      @keyframes detWave1 {{
+        0%, 20% {{ transform: scale(0.45); opacity: 0.25; }}
+        30% {{ transform: scale(0.95); opacity: 0.85; }}
+        42%, 52% {{ transform: scale(0.5); opacity: 0.35; }}
+        58% {{ transform: scale(1.1); opacity: 0.95; }}
+        64% {{ transform: scale(0.6); opacity: 0.5; }}
+        72%, 100% {{ transform: scale(1.55); opacity: 0; }}
+      }}
+      @keyframes closingSphere {{
+        0%, 44% {{ transform: scale(1.25); opacity: 0; }}
+        50% {{ opacity: 0.75; }}
+        68% {{ transform: scale(0.28); opacity: 0.95; }}
+        70%, 100% {{ opacity: 0; }}
+      }}
+      @keyframes blastSphere {{
+        0%, 68% {{ transform: scale(0.1); opacity: 0; }}
+        74% {{ transform: scale(1.08); opacity: 0.72; }}
+        86% {{ transform: scale(1.22); opacity: 0; }}
+        100% {{ opacity: 0; }}
       }}
       .spike-float {{ transform-box: fill-box; transform-origin: center; animation: spikeFloat 3s ease-in-out infinite; }}
-      @keyframes detWave1 {{
-        0%, 52% {{ transform: scale(0.35); opacity: 0; }}
-        58% {{ opacity: 0.95; }}
-        78% {{ transform: scale(1.65); opacity: 0; }}
-        100% {{ opacity: 0; }}
-      }}
-      @keyframes detWave2 {{
-        0%, 55% {{ transform: scale(0.3); opacity: 0; }}
-        62% {{ opacity: 0.9; }}
-        84% {{ transform: scale(1.9); opacity: 0; }}
-        100% {{ opacity: 0; }}
-      }}
-      @keyframes detFlash {{
-        0%, 53% {{ transform: scale(0.2); opacity: 0; }}
-        59% {{ transform: scale(1.15); opacity: 0.36; }}
-        74% {{ transform: scale(1.6); opacity: 0; }}
-        100% {{ opacity: 0; }}
-      }}
-      @keyframes detShards {{
-        0%, 54% {{ transform: scale(0.4); opacity: 0; }}
-        60% {{ transform: scale(0.95); opacity: 1; }}
-        76% {{ transform: scale(1.45); opacity: 0; }}
-        100% {{ opacity: 0; }}
-      }}
-      .det-wave-1 {{ transform-box: fill-box; transform-origin: center; animation: detWave1 5s ease-out infinite; }}
-      .det-wave-2 {{ transform-box: fill-box; transform-origin: center; animation: detWave2 5s ease-out infinite; }}
-      .det-flash {{ transform-box: fill-box; transform-origin: center; animation: detFlash 5s ease-out infinite; }}
+      .det-wave-1 {{ transform-box: fill-box; transform-origin: center; animation: detWave1 6s ease-out infinite; }}
+      .closing-sphere {{ transform-box: fill-box; transform-origin: center; animation: closingSphere 6s ease-in infinite; }}
+      .blast-sphere {{ transform-box: fill-box; transform-origin: center; animation: blastSphere 6s ease-out infinite; }}
     </style>
   </defs>
 
@@ -825,7 +825,11 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <line x1="{sx + 24}" y1="{sy + 150}" x2="{sx + sw - 24}" y2="{sy + 150}" stroke="#253647" stroke-width="1"/>
   <text x="{sx + sw / 2}" y="{sy + 184}" text-anchor="middle" font-family="{FONT_SANS}" font-size="30" font-weight="900" fill="#ECE8E1">{gh['current_streak']}d</text>
   <text x="{sx + sw / 2}" y="{sy + 201}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.6" fill="#FF4655">CURRENT STREAK</text>
-  <text x="{sx + sw / 2}" y="{sy + 218}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="600" fill="#94A3B8">BEST: {gh['longest_streak']} DAYS</text>
+  <text x="{sx + sw / 2}" y="{sy + 216}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="600" fill="#94A3B8">BEST: {gh['longest_streak']} DAYS</text>
+  <!-- Halfway-checkpoint progress bar (nod to Spike 3.5s/7s defuse bar) -->
+  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w}" height="3" fill="#253647"/>
+  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w * streak_ratio:.1f}" height="3" fill="#1CE8D0"/>
+  <line x1="{sx + 24 + streak_bar_w / 2}" y1="{sy + 219}" x2="{sx + 24 + streak_bar_w / 2}" y2="{sy + 226}" stroke="#ECE8E1" stroke-width="1.4"/>
 </svg>"""
 
 
