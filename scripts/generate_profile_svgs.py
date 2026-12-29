@@ -758,8 +758,8 @@ def gen_hero(t: dict[str, str]) -> str:
   <text x="52" y="27" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="2.2" fill="#FF5B69">// AGENT DOSSIER</text>
   <text x="206" y="27" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.6" fill="{sub_meta}">CALLSIGN: {esc(CALLSIGN)}</text>
 
-  <circle cx="{w - 150}" cy="23" r="4" fill="#34D399" style="animation: pulseDot 1.8s ease-in-out infinite;"/>
-  <text x="{w - 140}" y="27" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#34D399">AGENT SELECT · READY</text>
+  <circle cx="{w - 208}" cy="23" r="4" fill="#34D399" style="animation: pulseDot 1.8s ease-in-out infinite;"/>
+  <text x="{w - 28}" y="27" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#34D399">AGENT SELECT · READY</text>
 
   <text x="50" y="118" font-family="{FONT_SANS}" font-size="48" font-weight="900" letter-spacing="2.2" fill="{t['text']}">{esc(DISPLAY_NAME)}</text>
   <rect x="52" y="132" width="120" height="3.5" fill="{t['accent']}"/>
@@ -790,9 +790,9 @@ def gen_abilities(t: dict[str, str]) -> str:
         border_col = accent if is_ult else t["border"]
         cp = chamfer_path(x, y, card_w, ch, cut=10)
         kp = chamfer_path(x + 14, y + 14, 28, 24, cut=4)
-        desc_lines = wrap_text(ab["desc"], max_chars=23, max_lines=2)
+        desc_lines = wrap_text(ab["desc"], max_chars=21, max_lines=2)
         desc_svg = "".join(
-            f'<text x="{x + 14}" y="{y + 96 + li * 15}" font-family="{FONT_SANS}" font-size="10.5" fill="{t["muted"]}">{esc(ln)}</text>'
+            f'<text x="{x + 14}" y="{y + 96 + li * 15}" font-family="{FONT_SANS}" font-size="10" fill="{t["muted"]}">{esc(ln)}</text>'
             for li, ln in enumerate(desc_lines)
         )
 
@@ -1082,7 +1082,7 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
         delay = i * 0.12
         top_tag = "TOP FRAG" if i == 0 else "COMMITS"
         spike_mark = (
-            f'<polygon points="{rx + 320},{ry + 40} {rx + 323.5},{ry + 36.5} {rx + 327},{ry + 40} {rx + 323.5},{ry + 43.5}" '
+            f'<polygon points="{rx + 302},{ry + 41} {rx + 305.5},{ry + 37.5} {rx + 309},{ry + 41} {rx + 305.5},{ry + 44.5}" '
             f'fill="{t["accent"]}" opacity="0.9"/>'
             if i == 0
             else ""
