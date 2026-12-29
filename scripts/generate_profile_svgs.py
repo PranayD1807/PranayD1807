@@ -762,6 +762,7 @@ def gen_abilities(t: dict[str, str]) -> str:
 
         icon_cls = ' class="ult-pulse"' if is_ult else ""
         slots.append(
+            f'<g style="animation: abFade 0.55s ease-out {i * 0.09:.2f}s both;">'
             f'<path d="{cp}" fill="{t["surface"]}" stroke="{accent if is_ult else t["border"]}" stroke-width="{"1.6" if is_ult else "1.1"}"/>'
             f'<rect x="{x}" y="{y}" width="{card_w - 12}" height="3" fill="{accent}" opacity="{"1" if is_ult else "0.85"}"/>'
             f'<path d="{kp}" fill="{t["key_bg"]}"/>'
@@ -771,11 +772,13 @@ def gen_abilities(t: dict[str, str]) -> str:
             f'<g{icon_cls}>{ability_icon(ab["key"], x + card_w - 34, y + 34, accent)}</g>'
             f'<text x="{x + 16}" y="{y + 72}" font-family="{FONT_SANS}" font-size="12" fill="{t["muted"]}">{esc(ab["desc"])}</text>'
             f'{pips_svg}'
+            f'</g>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Agent Abilities HUD">
   <defs>
     <style>
+      @keyframes abFade {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: translateY(0); }} }}
       @keyframes ultPip {{ 0%, 100% {{ opacity: 0.25; }} 40%, 70% {{ opacity: 1; }} }}
       @keyframes ultPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.5; }} }}
       .ult-pulse {{ animation: ultPulse 2.2s ease-in-out infinite; }}
@@ -798,9 +801,12 @@ def gen_social_pill(label: str, sub: str, accent: str, t: dict[str, str]) -> str
     h = 34
     outer = chamfer_path(1, 1, w - 2, h - 2, cut=7)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">
+  <defs>
+    <style>@keyframes chevPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.4; }} }}</style>
+  </defs>
   <path d="{outer}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
   <rect x="1" y="1" width="4" height="{h - 8}" fill="{accent}"/>
-  <polygon points="16,12 22,17 16,22" fill="{accent}"/>
+  <polygon points="16,12 22,17 16,22" fill="{accent}" style="animation: chevPulse 2.6s ease-in-out infinite;"/>
   <text x="31" y="21" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="1.2" fill="{t['text']}">{esc(label)}</text>
   <text x="{w - 12}" y="21" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">{esc(sub)}</text>
 </svg>"""
@@ -894,7 +900,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         poly = inset_tri([(cx, ty), (cx + half, ty + th), (cx - half, ty + th)], 0.93)
         left_face = inset_tri([(cx, ty), (cx, ty + th), (cx - half, ty + th)], 0.93)
         tri_elements.append(
-            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.72"/>'
+            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.72" style="animation: triPulse 3.2s ease-in-out infinite;"/>'
             f'<polygon points="{left_face}" fill="#FFFFFF" opacity="{"0.06" if mode == "dark" else "0.35"}"/>'
             f'<image href="{rank_icon_uri(tier_name)}" x="{cx - 14}" y="{ty + 18}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
             f'<text x="{cx}" y="{ty + 62}" text-anchor="middle" font-family="{FONT_SANS}" font-size="14.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
@@ -944,6 +950,9 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
       .det-wave-1 {{ transform-box: fill-box; transform-origin: center; animation: detWave1 6s ease-out infinite; }}
       .closing-sphere {{ transform-box: fill-box; transform-origin: center; animation: closingSphere 6s ease-in infinite; }}
       .blast-sphere {{ transform-box: fill-box; transform-origin: center; animation: blastSphere 6s ease-out infinite; }}
+      @keyframes triPulse {{ 0%, 100% {{ stroke-opacity: 0.5; }} 50% {{ stroke-opacity: 1; }} }}
+      @keyframes haloBreathe {{ 0%, 100% {{ opacity: 0.12; transform: scale(0.95); }} 50% {{ opacity: 0.28; transform: scale(1.08); }} }}
+      .tier-halo {{ transform-box: fill-box; transform-origin: center; animation: haloBreathe 3s ease-in-out infinite; }}
     </style>
   </defs>
 
@@ -951,7 +960,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <text x="2" y="41" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME SINCE {since}  ·  INCL. PRIVATE CONTRIBUTIONS</text>
 
   <g transform="translate(838, 0)">
-    <circle cx="-{len(overall_name) * 12 + 34:.0f}" cy="27" r="18" fill="{overall_col}" opacity="0.14"/>
+    <circle cx="-{len(overall_name) * 12 + 34:.0f}" cy="27" r="18" fill="{overall_col}" class="tier-halo"/>
     <image href="{rank_icon_uri(overall_name)}" x="-{len(overall_name) * 12 + 50:.0f}" y="11" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>
     <text x="0" y="22" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">OVERALL TIER</text>
     <text x="0" y="40" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" letter-spacing="1.4" fill="{overall_col}">{esc(overall_name)}</text>
@@ -1211,6 +1220,7 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
         bar_w = max(40.0, (r["commits"] / max_c) * 260)
         name = r["name"] if len(r["name"]) <= 28 else r["name"][:26] + ".."
         rows.append(
+            f'<g style="animation: repoSlide 0.55s ease-out {i * 0.1:.2f}s both;">'
             f'<rect x="4" y="{ry}" width="{w - 8}" height="40" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
             f'<rect x="4" y="{ry}" width="4" height="40" fill="{r["lang_color"]}"/>'
             f'<circle cx="30" cy="{ry + 20}" r="11" fill="{t["key_bg"]}" stroke="{site_col}" stroke-width="1.4"/>'
@@ -1222,11 +1232,15 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
             f'<rect x="500" y="{ry + 17}" width="{bar_w * (210.0 / 260.0):.1f}" height="6" fill="{r["lang_color"]}" '
             f'style="transform-box: fill-box; transform-origin: left center; animation: lbBar 1s ease-out {i * 0.1:.2f}s both;"/>'
             f'<text x="{w - 18}" y="{ry + 24}" text-anchor="end" font-family="{FONT_SANS}" font-size="15" font-weight="900" fill="{site_col}">{r["commits"]} <tspan font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{t["muted"]}">COMMITS</tspan></text>'
+            f'</g>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Contributed Repositories">
   <defs>
-    <style>@keyframes lbBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}</style>
+    <style>
+      @keyframes lbBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+      @keyframes repoSlide {{ from {{ opacity: 0; transform: translateX(-8px); }} to {{ opacity: 1; transform: translateX(0); }} }}
+    </style>
   </defs>
   <text x="4" y="20" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// TOP REPOSITORIES</text>
   <text x="{w - 4}" y="20" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">BY ALL-TIME COMMITS</text>
@@ -1395,10 +1409,15 @@ def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
       <stop offset="78%" stop-color="{grad_left}" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="{grad_left}" stop-opacity="0.45"/>
     </linearGradient>
+    <style>
+      @keyframes sheen {{ 0% {{ transform: translateX(-220px); opacity: 0; }} 20%, 80% {{ opacity: 0.14; }} 100% {{ transform: translateX({w + 180}px); opacity: 0; }} }}
+      @keyframes featCta {{ 0%, 100% {{ stroke-opacity: 0.7; }} 50% {{ stroke-opacity: 1; }} }}
+    </style>
   </defs>
   <g clip-path="url(#feat-clip-{slug}-{mode})">
     <image href="{map_uri}" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>
     <rect x="0" y="0" width="{w}" height="{h}" fill="url(#feat-scrim-{slug}-{mode})"/>
+    <polygon points="0,0 120,0 60,{h} -60,{h}" fill="#FFFFFF" style="animation: sheen 7s ease-in-out infinite;"/>
     <polygon points="0,0 16,0 0,38" fill="{accent}"/>
     <rect x="0" y="0" width="5" height="{h}" fill="{accent}"/>
 
@@ -1407,7 +1426,7 @@ def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
     <text x="26" y="83" font-family="{FONT_SANS}" font-size="11.5" fill="#E2E8F0">{esc(proj['desc'])}</text>
     <text x="26" y="102" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.1" fill="#1CE8D0">{esc(proj['stack'])}</text>
 
-    <rect x="{w - 118}" y="43" width="96" height="34" fill="#0B1218" fill-opacity="0.82" stroke="{accent}" stroke-width="1.5"/>
+    <rect x="{w - 118}" y="43" width="96" height="34" fill="#0B1218" fill-opacity="0.82" stroke="{accent}" stroke-width="1.5" style="animation: featCta 2.6s ease-in-out infinite;"/>
     <text x="{w - 70}" y="64" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">{esc(proj['cta'])}</text>
   </g>
   <path d="{outer}" fill="none" stroke="{t['border']}" stroke-width="1.3"/>
