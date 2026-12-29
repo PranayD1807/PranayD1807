@@ -71,11 +71,11 @@
 
 <div align="center">
 
-<!-- 01. COMBAT RECORD (STATS + STREAK) -->
+<!-- 01. CAREER STATS, MILESTONES & STREAK -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/stats-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/stats-light.svg" />
-  <img alt="GitHub Combat Record" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/stats-dark.svg" width="840" />
+  <img alt="GitHub Career Stats & Milestones" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/stats-dark.svg" width="840" />
 </picture>
 
 <br/><br/>
@@ -85,15 +85,6 @@
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-light.svg" />
   <img alt="Top Languages" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/langs-dark.svg" width="840" />
-</picture>
-
-<br/><br/>
-
-<!-- 03. MILESTONES (ACT RANK PYRAMID) -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-light.svg" />
-  <img alt="GitHub Milestones" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/trophies-dark.svg" width="840" />
 </picture>
 
 <br/>

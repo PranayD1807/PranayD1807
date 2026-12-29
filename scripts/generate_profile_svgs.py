@@ -812,42 +812,113 @@ def gen_social_pill(label: str, sub: str, accent: str, t: dict[str, str]) -> str
 
 
 def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 840, 266
-    rank_name, rank_color = compute_rank(gh["total_commits"], gh["total_stars"], gh["total_prs"], gh["longest_streak"])
+    """Unified Valorant Career screen: 9-triangle Act-Rank Milestones + Planted Spike Streak."""
+    w, h = 840, 368
+    mode = t["mode"]
+    overall_name, overall_col = compute_rank(gh["total_commits"], gh["total_stars"], gh["total_prs"], gh["longest_streak"])
     since = gh.get("since_year", 2021)
 
-    rows = [
-        ("ALL-TIME COMMITS", fmt_num(gh["total_commits"]), t["accent"], "COMMITS"),
-        ("PULL REQUESTS", fmt_num(gh["total_prs"]), t["teal"], "MERGED / OPEN"),
-        ("STARS EARNED", fmt_num(gh["total_stars"]), t["gold"], "REPOSITORIES"),
-        ("ISSUES LOGGED", fmt_num(gh["total_issues"]), t["text"], "TRACKED"),
-        ("REPOSITORIES", fmt_num(gh["total_repos"]), t["text"], "OWNED"),
-        ("FOLLOWERS", fmt_num(gh["followers"]), t["text"], "GITHUB"),
+    def tier(val: int, th: tuple[int, int, int, int]) -> tuple[str, str]:
+        if val >= th[3]:
+            return "RADIANT", t["gold"]
+        if val >= th[2]:
+            return "IMMORTAL", t["accent"]
+        if val >= th[1]:
+            return "DIAMOND", t["teal"]
+        if val >= th[0]:
+            return "SILVER", t["silver"]
+        return "BRONZE", t["bronze"]
+
+    badges = [
+        ("COMMITS", fmt_num(gh["total_commits"]), *tier(gh["total_commits"], (250, 750, 1500, 3000))),
+        ("STARS", fmt_num(gh["total_stars"]), *tier(gh["total_stars"], (10, 30, 75, 200))),
+        ("PULL REQ", fmt_num(gh["total_prs"]), *tier(gh["total_prs"], (20, 50, 120, 250))),
+        ("REPOS", fmt_num(gh["total_repos"]), *tier(gh["total_repos"], (5, 15, 30, 50))),
+        ("STREAK", f"{gh['longest_streak']}d", *tier(gh["longest_streak"], (10, 30, 60, 120))),
+        ("FOLLOW", fmt_num(gh["followers"]), *tier(gh["followers"], (10, 25, 75, 200))),
     ]
-    row_svgs = []
-    for i, (label, val, col, tag) in enumerate(rows):
-        ry = 78 + i * 29
-        row_svgs.append(
-            f'<g style="animation: rowSlide 0.55s ease-out {i * 0.08:.2f}s both;">'
-            f'<rect x="2" y="{ry - 17}" width="498" height="25" fill="{t["surface"] if i % 2 == 0 else "none"}"/>'
-            f'<rect x="2" y="{ry - 17}" width="3.5" height="25" fill="{col}" opacity="0.9"/>'
-            f'<text x="16" y="{ry}" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1" fill="{t["text"]}">{esc(label)}</text>'
-            f'<text x="366" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{t["muted"]}">{esc(tag)}</text>'
-            f'<text x="486" y="{ry + 1}" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" fill="{col}">{esc(val)}</text>'
-            f'</g>'
+    years_active = max(1, dt.datetime.now(dt.timezone.utc).year - int(since))
+    inv_badges = [
+        ("TOTAL", fmt_num(gh["cal_total"]), *tier(gh["cal_total"], (300, 900, 1800, 3500))),
+        ("ISSUES", fmt_num(gh["total_issues"]), *tier(gh["total_issues"], (10, 25, 60, 120))),
+        ("YEARS", f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
+    ]
+
+    frame_outer = "#475569" if mode == "dark" else "#94A3B8"
+    frame_inner = "#1E293B" if mode == "dark" else "#CBD5E1"
+    wing_col = "#CBD5E1" if mode == "dark" else "#334155"
+
+    def inset_tri(pts: list[tuple[float, float]], shrink: float = 0.93) -> str:
+        mx = sum(pt[0] for pt in pts) / 3.0
+        my = sum(pt[1] for pt in pts) / 3.0
+        return " ".join(f"{mx + (pt[0] - mx) * shrink:.1f},{my + (pt[1] - my) * shrink:.1f}" for pt in pts)
+
+    def tier_fill(tier_name: str) -> str:
+        if mode == "dark":
+            return {"RADIANT": "#3A2F16", "IMMORTAL": "#3A1720", "DIAMOND": "#261B3B", "SILVER": "#1F2933", "BRONZE": "#332219"}.get(tier_name, "#1F2933")
+        return {"RADIANT": "#FEF3C7", "IMMORTAL": "#FEE2E2", "DIAMOND": "#EDE9FE", "SILVER": "#E2E8F0", "BRONZE": "#FFEDD5"}.get(tier_name, "#E2E8F0")
+
+    cx0, top_y = 264.0, 74.0
+    tw, th = 140.0, 86.0
+    half = tw / 2.0
+    positions = [
+        (cx0, top_y),
+        (cx0 - half, top_y + th),
+        (cx0 + half, top_y + th),
+        (cx0 - tw, top_y + 2 * th),
+        (cx0, top_y + 2 * th),
+        (cx0 + tw, top_y + 2 * th),
+    ]
+    inv_coords = [(cx0, top_y + th), (cx0 - half, top_y + 2 * th), (cx0 + half, top_y + 2 * th)]
+
+    outer_pts = f"{cx0:.0f},{top_y - 14:.0f} {cx0 + 1.5 * tw + 16:.0f},{top_y + 3 * th + 8:.0f} {cx0 - 1.5 * tw - 16:.0f},{top_y + 3 * th + 8:.0f}"
+    inner_pts = f"{cx0:.0f},{top_y - 7:.0f} {cx0 + 1.5 * tw + 7:.0f},{top_y + 3 * th + 3:.0f} {cx0 - 1.5 * tw - 7:.0f},{top_y + 3 * th + 3:.0f}"
+
+    slope_len = math.hypot(226.0, 280.0)
+    nx_l, ny_l = -280.0 / slope_len, -226.0 / slope_len
+
+    def l_pt(u: float, off: float = 14.0) -> tuple[float, float]:
+        return cx0 + (cx0 - 226.0 - cx0) * u + nx_l * off, (top_y - 14.0) + 280.0 * u + ny_l * off
+
+    def r_pt(u: float, off: float = 14.0) -> tuple[float, float]:
+        bx, by = l_pt(u, off)
+        return 2 * cx0 - bx, by
+
+    l1, l2, lmid = l_pt(0.28), l_pt(0.72), l_pt(0.50)
+    r1, r2, rmid = r_pt(0.28), r_pt(0.72), r_pt(0.50)
+    l_in1, l_in2 = l_pt(0.26, 7.0), l_pt(0.74, 7.0)
+    r_in1, r_in2 = r_pt(0.26, 7.0), r_pt(0.74, 7.0)
+
+    tri_elements = []
+    for (label, val, tier_name, color), (cx, ty) in zip(badges, positions):
+        poly = inset_tri([(cx, ty), (cx + half, ty + th), (cx - half, ty + th)], 0.93)
+        left_face = inset_tri([(cx, ty), (cx, ty + th), (cx - half, ty + th)], 0.93)
+        tri_elements.append(
+            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.72"/>'
+            f'<polygon points="{left_face}" fill="#FFFFFF" opacity="{"0.06" if mode == "dark" else "0.35"}"/>'
+            f'<image href="{rank_icon_uri(tier_name)}" x="{cx - 14}" y="{ty + 18}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{cx}" y="{ty + 62}" text-anchor="middle" font-family="{FONT_SANS}" font-size="14.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{cx}" y="{ty + 75}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="0.7" fill="{t["text"]}" opacity="0.85">{esc(label)}</text>'
+        )
+    for (label, val, tier_name, color), (ix, iy) in zip(inv_badges, inv_coords):
+        poly = inset_tri([(ix - half, iy), (ix + half, iy), (ix, iy + th)], 0.93)
+        left_face = inset_tri([(ix - half, iy), (ix, iy), (ix, iy + th)], 0.93)
+        tri_elements.append(
+            f'<polygon points="{poly}" fill="{tier_fill(tier_name)}" stroke="{color}" stroke-width="1.2" stroke-opacity="0.72"/>'
+            f'<polygon points="{left_face}" fill="#FFFFFF" opacity="{"0.05" if mode == "dark" else "0.28"}"/>'
+            f'<image href="{rank_icon_uri(tier_name)}" x="{ix - 12}" y="{iy + 8}" width="24" height="24" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{ix}" y="{iy + 46}" text-anchor="middle" font-family="{FONT_SANS}" font-size="12.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{ix}" y="{iy + 58}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" font-weight="800" letter-spacing="0.5" fill="{t["text"]}" opacity="0.85">{esc(label)}</text>'
         )
 
-    sx, sy, sw, sh = 524, 18, 294, 234
+    sx, sy, sw, sh = 552, 62, 286, 290
     sp = chamfer_path(sx, sy, sw, sh, cut=18)
-    badge_w = max(136, len(rank_name) * 8.5 + 58)
-    badge_x = 500 - badge_w
-
     streak_ratio = min(1.0, gh["current_streak"] / max(gh["longest_streak"], 1)) if gh["longest_streak"] > 0 else 0.0
     streak_bar_w = sw - 48
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Scoreboard and Planted Spike Streak">
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub Career Milestones and Streak">
   <defs>
     <style>
-      @keyframes rowSlide {{ from {{ opacity: 0; transform: translateX(-8px); }} to {{ opacity: 1; transform: translateX(0); }} }}
       @keyframes spikeFloat {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
       @keyframes detWave1 {{
         0%, 20% {{ transform: scale(0.45); opacity: 0.25; }}
@@ -876,43 +947,40 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     </style>
   </defs>
 
-  <text x="2" y="25" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// GITHUB STATS</text>
-  <text x="2" y="41" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME · SINCE {since}</text>
+  <text x="2" y="25" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// CAREER STATS &amp; MILESTONES</text>
+  <text x="2" y="41" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME SINCE {since}  ·  INCL. PRIVATE CONTRIBUTIONS</text>
 
-  <!-- Clean open rank crest (no clunky box border) -->
-  <g transform="translate(500, 0)">
-    <circle cx="-{len(rank_name) * 12 + 34:.0f}" cy="27" r="18" fill="{rank_color}" opacity="0.14"/>
-    <image href="{rank_icon_uri(rank_name)}" x="-{len(rank_name) * 12 + 50:.0f}" y="11" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>
+  <g transform="translate(838, 0)">
+    <circle cx="-{len(overall_name) * 12 + 34:.0f}" cy="27" r="18" fill="{overall_col}" opacity="0.14"/>
+    <image href="{rank_icon_uri(overall_name)}" x="-{len(overall_name) * 12 + 50:.0f}" y="11" width="32" height="32" preserveAspectRatio="xMidYMid meet"/>
     <text x="0" y="22" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">OVERALL TIER</text>
-    <text x="0" y="40" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" letter-spacing="1.4" fill="{rank_color}">{esc(rank_name)}</text>
+    <text x="0" y="40" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" letter-spacing="1.4" fill="{overall_col}">{esc(overall_name)}</text>
   </g>
-
-  <line x1="2" y1="53" x2="500" y2="53" stroke="{t['border']}" stroke-width="1.2"/>
+  <line x1="2" y1="53" x2="838" y2="53" stroke="{t['border']}" stroke-width="1.2"/>
   <rect x="2" y="52" width="60" height="2.5" fill="{t['accent']}"/>
-  <rect x="440" y="52" width="60" height="2.5" fill="{rank_color}"/>
-  {"".join(row_svgs)}
-  <line x1="2" y1="242" x2="500" y2="242" stroke="{t['border']}" stroke-width="1"/>
-  <text x="2" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
-  <text x="500" y="258" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{t['muted']}">INCL. PRIVATE</text>
+  <rect x="778" y="52" width="60" height="2.5" fill="{overall_col}"/>
+
+  <polygon points="{outer_pts}" fill="{frame_inner}" stroke="{frame_outer}" stroke-width="2"/>
+  <polygon points="{inner_pts}" fill="{t['bg']}" stroke="{overall_col}" stroke-width="1" stroke-opacity="0.5"/>
+  <polyline points="{l_in1[0]:.1f},{l_in1[1]:.1f} {l1[0]:.1f},{l1[1]:.1f} {l2[0]:.1f},{l2[1]:.1f} {l_in2[0]:.1f},{l_in2[1]:.1f}" fill="none" stroke="{wing_col}" stroke-width="2" opacity="0.8"/>
+  <polyline points="{r_in1[0]:.1f},{r_in1[1]:.1f} {r1[0]:.1f},{r1[1]:.1f} {r2[0]:.1f},{r2[1]:.1f} {r_in2[0]:.1f},{r_in2[1]:.1f}" fill="none" stroke="{wing_col}" stroke-width="2" opacity="0.8"/>
+  <polygon points="{lmid[0]:.1f},{lmid[1] - 4.5:.1f} {lmid[0] + 4.5:.1f},{lmid[1]:.1f} {lmid[0]:.1f},{lmid[1] + 4.5:.1f} {lmid[0] - 4.5:.1f},{lmid[1]:.1f}" fill="{overall_col}"/>
+  <polygon points="{rmid[0]:.1f},{rmid[1] - 4.5:.1f} {rmid[0] + 4.5:.1f},{rmid[1]:.1f} {rmid[0]:.1f},{rmid[1] + 4.5:.1f} {rmid[0] - 4.5:.1f},{rmid[1]:.1f}" fill="{overall_col}"/>
+  {"".join(tri_elements)}
+  <polyline points="200,344 210,350 318,350 328,344" fill="none" stroke="{wing_col}" stroke-width="1.8" opacity="0.8"/>
 
   <path d="{sp}" fill="{t['surface']}" stroke="{t['accent']}" stroke-width="1.5"/>
-  <text x="{sx + 20}" y="{sy + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">CODING STREAK</text>
-  <text x="{sx + sw - 18}" y="{sy + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['teal'] if gh['current_streak'] > 0 else t['muted']}">{'ACTIVE' if gh['current_streak'] > 0 else 'STANDBY'}</text>
-  {spike_graphic(sx + sw / 2, sy + 94, t['accent'], t['teal'], is_light=(t['mode'] == 'light'))}
-  <line x1="{sx + 24}" y1="{sy + 150}" x2="{sx + sw - 24}" y2="{sy + 150}" stroke="{t['border']}" stroke-width="1"/>
-  <text x="{sx + sw / 2}" y="{sy + 184}" text-anchor="middle" font-family="{FONT_SANS}" font-size="30" font-weight="900" fill="{t['text']}">{gh['current_streak']}d</text>
-  <text x="{sx + sw / 2}" y="{sy + 201}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.6" fill="{t['accent']}">CURRENT STREAK</text>
-  <text x="{sx + sw / 2}" y="{sy + 216}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9" font-weight="600" fill="{t['muted']}">BEST: {gh['longest_streak']} DAYS</text>
-  <!-- Halfway-checkpoint progress bar (nod to Spike 3.5s/7s defuse bar) -->
-  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w}" height="3" fill="{t['bar_track']}"/>
-  <rect x="{sx + 24}" y="{sy + 221}" width="{streak_bar_w * streak_ratio:.1f}" height="3" fill="{t['teal']}"/>
-  <line x1="{sx + 24 + streak_bar_w / 2}" y1="{sy + 219}" x2="{sx + 24 + streak_bar_w / 2}" y2="{sy + 226}" stroke="{t['text']}" stroke-width="1.4"/>
+  <text x="{sx + 20}" y="{sy + 28}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">CODING STREAK</text>
+  <text x="{sx + sw - 18}" y="{sy + 28}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['teal'] if gh['current_streak'] > 0 else t['muted']}">{'ACTIVE' if gh['current_streak'] > 0 else 'STANDBY'}</text>
+  {spike_graphic(sx + sw / 2, sy + 114, t['accent'], t['teal'], is_light=(t['mode'] == 'light'))}
+  <line x1="{sx + 24}" y1="{sy + 188}" x2="{sx + sw - 24}" y2="{sy + 188}" stroke="{t['border']}" stroke-width="1"/>
+  <text x="{sx + sw / 2}" y="{sy + 228}" text-anchor="middle" font-family="{FONT_SANS}" font-size="36" font-weight="900" fill="{t['text']}">{gh['current_streak']}d</text>
+  <text x="{sx + sw / 2}" y="{sy + 247}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="{t['accent']}">CURRENT STREAK</text>
+  <text x="{sx + sw / 2}" y="{sy + 266}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{t['muted']}">BEST: {gh['longest_streak']} DAYS</text>
+  <rect x="{sx + 24}" y="{sy + 275}" width="{streak_bar_w}" height="3.5" fill="{t['bar_track']}"/>
+  <rect x="{sx + 24}" y="{sy + 275}" width="{streak_bar_w * streak_ratio:.1f}" height="3.5" fill="{t['teal']}"/>
+  <line x1="{sx + 24 + streak_bar_w / 2}" y1="{sy + 272}" x2="{sx + 24 + streak_bar_w / 2}" y2="{sy + 281}" stroke="{t['text']}" stroke-width="1.4"/>
 </svg>"""
-
-
-# ---------------------------------------------------------------------------
-# 5. LANGS — Valorant Agent Mastery Progression UI (412x276)
-# ---------------------------------------------------------------------------
 
 
 def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
@@ -1400,7 +1468,6 @@ def main() -> None:
         write_svg(out_dir, f"social-medium-{mode}.svg", gen_social_pill("MEDIUM", "↗", t["teal"], t))
         write_svg(out_dir, f"stats-{mode}.svg", gen_stats(gh, t))
         write_svg(out_dir, f"langs-{mode}.svg", gen_langs(gh, t))
-        write_svg(out_dir, f"trophies-{mode}.svg", gen_trophies(gh, t))
         write_svg(out_dir, f"repos-{mode}.svg", gen_repos(gh, t))
         write_svg(out_dir, f"leetcode-{mode}.svg", gen_leetcode(lc, t))
         write_svg(out_dir, f"quote-{mode}.svg", gen_quote(t))

@@ -78,11 +78,9 @@ PREVIEW_HTML = """<!doctype html>
       <li><strong>Off-Duty:</strong> Code, debug, and game — all in one sitting.</li>
     </ul>
     <hr />
-    <img class="full" data-base="stats" alt="GitHub Stats" />
+    <img class="full" data-base="stats" alt="GitHub Career Stats & Milestones" />
     <div class="gap"></div>
     <img class="full" data-base="langs" alt="Top Languages" />
-    <div class="gap"></div>
-    <img class="full" data-base="trophies" alt="Milestones" />
     <div class="gap"></div>
     <img class="full" data-base="repos" alt="Top Repositories" />
     <div class="row">
