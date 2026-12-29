@@ -694,46 +694,43 @@ def gen_hero(t: dict[str, str]) -> str:
 
 
 def gen_abilities(t: dict[str, str]) -> str:
-    w, h = 840, 178
-    card_w, gap, start_x = 192, 18, 9
+    w, h = 840, 272
+    card_w, card_h = 408, 108
+    gap_x, gap_y = 20, 16
+    start_x, start_y = 2, 36
     slots = []
 
     for i, ab in enumerate(ABILITIES):
         is_ult = ab["key"] == "X"
-        x = start_x + i * (card_w + gap)
-        y = 32
-        ch = 134
+        ci = i % 2
+        ri = i // 2
+        x = start_x + ci * (card_w + gap_x)
+        y = start_y + ri * (card_h + gap_y)
         accent = t["gold"] if is_ult else (t["accent"] if ab["key"] == "E" else t["teal"])
-        cp = chamfer_path(x, y, card_w, ch, cut=12)
-        kp = chamfer_path(x + 12, y + 12, 26, 22, cut=4)
-        desc_lines = wrap_text(ab["desc"], max_chars=23, max_lines=2)
-        desc_svg = "".join(
-            f'<text x="{x + 14}" y="{y + 88 + li * 14}" font-family="{FONT_SANS}" font-size="10.2" fill="{t["muted"]}">{esc(ln)}</text>'
-            for li, ln in enumerate(desc_lines)
-        )
+        cp = chamfer_path(x, y, card_w, card_h, cut=12)
+        kp = chamfer_path(x + 16, y + 16, 30, 26, cut=5)
         if is_ult:
             pips_svg = "".join(
-                f'<rect x="{x + 14 + p_i * 16}" y="{y + ch - 18}" width="12" height="5" fill="{accent}" opacity="0.25" '
+                f'<rect x="{x + 16 + p_i * 22}" y="{y + card_h - 15}" width="16" height="4.5" fill="{accent}" opacity="0.25" '
                 f'style="animation: ultPip 2.6s ease-in-out {p_i * 0.16:.2f}s infinite;"/>'
                 for p_i in range(7)
             )
         else:
             pips_svg = (
-                f'<rect x="{x + 14}" y="{y + ch - 18}" width="64" height="4" fill="{accent}"/>'
-                f'<rect x="{x + 84}" y="{y + ch - 18}" width="26" height="4" fill="{t["bar_track"]}"/>'
+                f'<rect x="{x + 16}" y="{y + card_h - 15}" width="120" height="3.5" fill="{accent}"/>'
+                f'<rect x="{x + 142}" y="{y + card_h - 15}" width="54" height="3.5" fill="{t["bar_track"]}"/>'
             )
 
         icon_cls = ' class="ult-pulse"' if is_ult else ""
         slots.append(
-            f'<path d="{cp}" fill="{t["surface"]}" stroke="{accent if is_ult else t["border"]}" stroke-width="{"1.7" if is_ult else "1.2"}"/>'
-            f'<rect x="{x}" y="{y}" width="{card_w - 12}" height="3" fill="{accent}" opacity="{"1" if is_ult else "0.75"}"/>'
+            f'<path d="{cp}" fill="{t["surface"]}" stroke="{accent if is_ult else t["border"]}" stroke-width="{"1.6" if is_ult else "1.1"}"/>'
+            f'<rect x="{x}" y="{y}" width="{card_w - 12}" height="3" fill="{accent}" opacity="{"1" if is_ult else "0.8"}"/>'
             f'<path d="{kp}" fill="{t["key_bg"]}"/>'
-            f'<text x="{x + 25}" y="{y + 27}" text-anchor="middle" font-family="{FONT_MONO}" font-size="11.5" font-weight="900" fill="{t["key_text"]}">{esc(ab["key"])}</text>'
-            f'<text x="{x + 46}" y="{y + 22}" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="1" fill="{accent}">{esc(ab["type"])}</text>'
-            f'<text x="{x + 46}" y="{y + 33}" font-family="{FONT_MONO}" font-size="7.5" fill="{t["muted"]}">{esc(ab["tag"])}</text>'
-            f'<g{icon_cls}>{ability_icon(ab["key"], x + card_w - 28, y + 26, accent)}</g>'
-            f'<text x="{x + 14}" y="{y + 66}" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="0.4" fill="{t["text"]}">{esc(ab["name"])}</text>'
-            f'{desc_svg}'
+            f'<text x="{x + 31}" y="{y + 33}" text-anchor="middle" font-family="{FONT_MONO}" font-size="13" font-weight="900" fill="{t["key_text"]}">{esc(ab["key"])}</text>'
+            f'<text x="{x + 58}" y="{y + 26}" font-family="{FONT_MONO}" font-size="9" font-weight="800" letter-spacing="1.2" fill="{accent}">{esc(ab["type"])}  ·  {esc(ab["tag"])}</text>'
+            f'<text x="{x + 58}" y="{y + 45}" font-family="{FONT_SANS}" font-size="15.5" font-weight="900" letter-spacing="0.4" fill="{t["text"]}">{esc(ab["name"])}</text>'
+            f'<g{icon_cls}>{ability_icon(ab["key"], x + card_w - 34, y + 34, accent)}</g>'
+            f'<text x="{x + 16}" y="{y + 72}" font-family="{FONT_SANS}" font-size="12" fill="{t["muted"]}">{esc(ab["desc"])}</text>'
             f'{pips_svg}'
         )
 
@@ -745,10 +742,9 @@ def gen_abilities(t: dict[str, str]) -> str:
       .ult-pulse {{ animation: ultPulse 2.2s ease-in-out infinite; }}
     </style>
   </defs>
-  <!-- Open HUD label line (no enclosing box!) -->
-  <text x="10" y="18" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// ABILITIES</text>
-  <line x1="118" y1="14" x2="730" y2="14" stroke="{t['border']}" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="830" y="18" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.4" fill="{t['muted']}">Q · E · C · X</text>
+  <text x="4" y="18" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// ABILITIES</text>
+  <line x1="112" y1="14" x2="730" y2="14" stroke="{t['border']}" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="836" y="18" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.4" fill="{t['muted']}">Q · E · C · X</text>
   {"".join(slots)}
 </svg>"""
 
@@ -957,29 +953,34 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 840, 152
+    w, h = 840, 212
     repos = gh["top_repos"][:4] or demo_github_data()["top_repos"]
     sites = ["A", "B", "C", "M"]
     max_c = max((r["commits"] for r in repos), default=1) or 1
-    cw, gap, sx = 192, 18, 9
+    cw, ch = 408, 76
+    gap_x, gap_y = 20, 16
+    sx, sy = 2, 40
     cards = []
 
     for i, r in enumerate(repos):
-        rx = sx + i * (cw + gap)
-        ry = 44
-        ch = 96
-        name = r["name"] if len(r["name"]) <= 18 else r["name"][:16] + ".."
+        ci = i % 2
+        ri = i // 2
+        rx = sx + ci * (cw + gap_x)
+        ry = sy + ri * (ch + gap_y)
+        name = r["name"] if len(r["name"]) <= 28 else r["name"][:26] + ".."
         site_col = t["accent"] if i == 0 else t["teal"]
-        sw = max(20.0, (r["commits"] / max_c) * (cw - 24))
+        sw = max(24.0, (r["commits"] / max_c) * (cw - 32))
         cards.append(
             f'<rect x="{rx}" y="{ry}" width="{cw}" height="{ch}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.1"/>'
-            f'<circle cx="{rx + 22}" cy="{ry + 22}" r="11" fill="{t["key_bg"]}" stroke="{site_col}" stroke-width="1.5"/>'
-            f'<text x="{rx + 22}" y="{ry + 26}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="900" fill="{site_col}">{sites[i]}</text>'
-            f'<text x="{rx + cw - 12}" y="{ry + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="800" letter-spacing="0.8" fill="{site_col}">{"TOP FRAG" if i == 0 else "SITE"}</text>'
-            f'<text x="{rx + 12}" y="{ry + 54}" font-family="{FONT_MONO}" font-size="12" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
-            f'<text x="{rx + 12}" y="{ry + 71}" font-family="{FONT_MONO}" font-size="9.5" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}  ★{r["stars"]}  {r["commits"]}c</text>'
-            f'<rect x="{rx + 12}" y="{ry + 82}" width="{cw - 24}" height="3" fill="{t["bar_track"]}"/>'
-            f'<rect x="{rx + 12}" y="{ry + 82}" width="{sw:.1f}" height="3" fill="{r["lang_color"]}" '
+            f'<rect x="{rx}" y="{ry}" width="4" height="{ch}" fill="{r["lang_color"]}"/>'
+            f'<circle cx="{rx + 28}" cy="{ry + 32}" r="13" fill="{t["key_bg"]}" stroke="{site_col}" stroke-width="1.5"/>'
+            f'<text x="{rx + 28}" y="{ry + 36}" text-anchor="middle" font-family="{FONT_MONO}" font-size="11.5" font-weight="900" fill="{site_col}">{sites[i]}</text>'
+            f'<text x="{rx + 54}" y="{ry + 30}" font-family="{FONT_MONO}" font-size="13.5" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
+            f'<text x="{rx + 54}" y="{ry + 49}" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}   ★ {r["stars"]}   ⑂ {r["forks"]}</text>'
+            f'<text x="{rx + cw - 18}" y="{ry + 32}" text-anchor="end" font-family="{FONT_SANS}" font-size="20" font-weight="900" fill="{site_col}">{r["commits"]}</text>'
+            f'<text x="{rx + cw - 18}" y="{ry + 48}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="800" letter-spacing="0.8" fill="{site_col if i == 0 else t["muted"]}">{"TOP FRAG" if i == 0 else "COMMITS"}</text>'
+            f'<rect x="{rx + 16}" y="{ry + ch - 11}" width="{cw - 32}" height="3" fill="{t["bar_track"]}"/>'
+            f'<rect x="{rx + 16}" y="{ry + ch - 11}" width="{sw:.1f}" height="3" fill="{r["lang_color"]}" '
             f'style="transform-box: fill-box; transform-origin: left center; animation: routeBar 1s ease-out {i * 0.12:.2f}s both;"/>'
         )
 
@@ -987,10 +988,9 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
   <defs>
     <style>@keyframes routeBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}</style>
   </defs>
-  <text x="10" y="20" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// MAP CALLOUTS · TOP REPOS</text>
-  <text x="{w - 10}" y="20" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME ACTIVE</text>
-  <!-- Connecting tactical route line behind cards -->
-  <line x1="60" y1="92" x2="{w - 60}" y2="92" stroke="{t['accent']}" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.45"/>
+  <text x="4" y="20" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// MAP CALLOUTS · TOP REPOS</text>
+  <text x="{w - 4}" y="20" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME ACTIVE</text>
+  <line x1="4" y1="29" x2="{w - 4}" y2="29" stroke="{t['border']}" stroke-width="1" stroke-dasharray="4 4"/>
   {"".join(cards)}
 </svg>"""
 
