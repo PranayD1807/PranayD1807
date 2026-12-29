@@ -1032,10 +1032,11 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
     <style>
       @keyframes lgBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
       @keyframes xpPop {{ from {{ opacity: 0; transform: scaleY(0.2); }} to {{ opacity: 1; transform: scaleY(1); }} }}
+      @keyframes langGlow {{ 0%, 100% {{ opacity: 0.7; }} 50% {{ opacity: 1; }} }}
     </style>
   </defs>
   <polygon points="0,0 {w - 20},0 {w},20 {w},42 0,42" fill="{t['header_bg']}"/>
-  <rect x="0" y="39" width="110" height="3" fill="{t['gold']}"/>
+  <rect x="0" y="39" width="110" height="3" fill="{t['gold']}" style="animation: langGlow 2.8s ease-in-out infinite;"/>
   <text x="20" y="26" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="1.8" fill="{t['text']}">TOP LANGUAGES</text>
   <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['gold']}">BY CODEBASE % ACROSS OWNED REPOS</text>
 
@@ -1219,11 +1220,12 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
         site_col = t["accent"] if i == 0 else t["teal"]
         bar_w = max(40.0, (r["commits"] / max_c) * 260)
         name = r["name"] if len(r["name"]) <= 28 else r["name"][:26] + ".."
+        dot_style = ' style="animation: dotPulse 2.4s ease-in-out infinite;"' if i == 0 else ""
         rows.append(
             f'<g style="animation: repoSlide 0.55s ease-out {i * 0.1:.2f}s both;">'
             f'<rect x="4" y="{ry}" width="{w - 8}" height="40" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1"/>'
             f'<rect x="4" y="{ry}" width="4" height="40" fill="{r["lang_color"]}"/>'
-            f'<circle cx="30" cy="{ry + 20}" r="11" fill="{t["key_bg"]}" stroke="{site_col}" stroke-width="1.4"/>'
+            f'<circle cx="30" cy="{ry + 20}" r="11" fill="{t["key_bg"]}" stroke="{site_col}" stroke-width="1.4"{dot_style}/>'
             f'<text x="30" y="{ry + 24}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" fill="{site_col}">{sites[i]}</text>'
             f'<text x="54" y="{ry + 24}" font-family="{FONT_MONO}" font-size="13.5" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
             f'<text x="300" y="{ry + 24}" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}</text>'
@@ -1240,6 +1242,7 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
     <style>
       @keyframes lbBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
       @keyframes repoSlide {{ from {{ opacity: 0; transform: translateX(-8px); }} to {{ opacity: 1; transform: translateX(0); }} }}
+      @keyframes dotPulse {{ 0%, 100% {{ stroke-opacity: 1; }} 50% {{ stroke-opacity: 0.4; }} }}
     </style>
   </defs>
   <text x="4" y="20" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// TOP REPOSITORIES</text>
@@ -1284,7 +1287,9 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
     <style>
       @keyframes rngArc {{ from {{ stroke-dashoffset: {circ:.1f}; }} to {{ stroke-dashoffset: {offset:.1f}; }} }}
       @keyframes rngBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+      @keyframes aimSpin {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
       .rng-arc {{ animation: rngArc 1.3s ease-out forwards; }}
+      .aim-spin {{ transform-box: fill-box; transform-origin: center; animation: aimSpin 18s linear infinite; }}
     </style>
   </defs>
   <rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
@@ -1296,7 +1301,7 @@ def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
     <circle r="60" fill="none" stroke="{t['border_soft']}" stroke-width="1"/>
     <circle r="46" fill="none" stroke="{t['bar_track']}" stroke-width="8"/>
     <circle r="46" fill="none" stroke="{t['teal']}" stroke-width="8" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{offset:.1f}" transform="rotate(-90)" class="rng-arc"/>
-    <circle r="32" fill="none" stroke="{t['accent']}" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>
+    <circle r="32" fill="none" stroke="{t['accent']}" stroke-width="1" stroke-dasharray="3 4" opacity="0.7" class="aim-spin"/>
     <line x1="-66" y1="0" x2="-52" y2="0" stroke="{t['accent']}" stroke-width="1.2"/>
     <line x1="52" y1="0" x2="66" y2="0" stroke="{t['accent']}" stroke-width="1.2"/>
     <line x1="0" y1="-66" x2="0" y2="-52" stroke="{t['accent']}" stroke-width="1.2"/>
@@ -1359,6 +1364,7 @@ def gen_techstack(t: dict[str, str]) -> str:
         ry = 62 + i * 46
         cat_col = t[col_key]
         rows.append(
+            f'<g style="animation: shelfIn 0.55s ease-out {i * 0.09:.2f}s both;">'
             f'<rect x="16" y="{ry}" width="176" height="32" fill="{t["surface_alt"]}"/>'
             f'<rect x="16" y="{ry}" width="4" height="32" fill="{cat_col}"/>'
             f'<text x="30" y="{ry + 20}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" fill="{cat_col}">{num}</text>'
@@ -1374,10 +1380,17 @@ def gen_techstack(t: dict[str, str]) -> str:
                 f'<text x="{px + pw / 2 + 4}" y="{ry + 20}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{t["text"]}">{esc(item)}</text>'
             )
             px += pw + 7
+        rows.append("</g>")
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Buy Phase Arsenal">
+  <defs>
+    <style>
+      @keyframes shelfIn {{ from {{ opacity: 0; transform: translateY(5px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+      @keyframes arsenalGlow {{ 0%, 100% {{ opacity: 0.7; }} 50% {{ opacity: 1; }} }}
+    </style>
+  </defs>
   <polygon points="0,0 {w - 22},0 {w},22 {w},42 0,42" fill="{t['header_bg']}"/>
-  <rect x="0" y="39" width="110" height="3" fill="{t['accent']}"/>
+  <rect x="0" y="39" width="110" height="3" fill="{t['accent']}" style="animation: arsenalGlow 2.6s ease-in-out infinite;"/>
   <text x="18" y="26" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="2" fill="{t['text']}">TECH STACK // ARSENAL</text>
   <text x="{w - 26}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="800" letter-spacing="1.2" fill="{t['teal']}">26 TECHNOLOGIES</text>
   <rect x="0" y="42" width="{w}" height="{h - 42}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1"/>
