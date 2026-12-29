@@ -281,21 +281,40 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
 
 
 def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
-    """Exact in-game Valorant Spike HUD emblem."""
+    """3D isometric Valorant Spike with countdown pulse, rotating core & detonation shockwave."""
     return f"""
   <g transform="translate({cx}, {cy})">
-    <circle r="38" fill="none" stroke="{accent}" stroke-width="1.3" class="spike-ring-1"/>
-    <circle r="28" fill="none" stroke="{teal}" stroke-width="1.1" opacity="0.6" class="spike-ring-2"/>
-    <polygon points="-32,-32 -18,-28 -28,-18" fill="{teal}" opacity="0.82"/>
-    <polygon points="32,-32 18,-28 28,-18" fill="{teal}" opacity="0.82"/>
-    <polygon points="-32,32 -18,28 -28,18" fill="{teal}" opacity="0.82"/>
-    <polygon points="32,32 18,28 28,18" fill="{teal}" opacity="0.82"/>
-    <polygon points="0,-32 15,-17 10,-12 0,-22 -10,-12 -15,-17" fill="#ECE8E1"/>
-    <polygon points="0,32 15,17 10,12 0,22 -10,12 -15,17" fill="#ECE8E1"/>
-    <polygon points="-32,0 -17,-15 -12,-10 -22,0 -12,10 -17,15" fill="#ECE8E1"/>
-    <polygon points="32,0 17,-15 12,-10 22,0 12,10 17,15" fill="#ECE8E1"/>
-    <polygon points="0,-14 12,-7 12,7 0,14 -12,7 -12,-7" fill="none" stroke="{accent}" stroke-width="4.5" class="spike-core"/>
-    <circle r="3.5" fill="{accent}" class="spike-core"/>
+    <!-- 3D Isometric ground plane rings (tilted ellipse perspective) -->
+    <g transform="translate(0, 26) scale(1, 0.36)">
+      <circle r="54" fill="none" stroke="{teal}" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.4"/>
+      <circle r="44" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
+      <circle r="30" fill="none" stroke="#ECE8E1" stroke-width="2.5" class="det-wave-2"/>
+    </g>
+
+    <!-- 3D Detonation sphere flash -->
+    <circle r="46" fill="{accent}" class="det-flash"/>
+
+    <!-- Isometric 3D Spike pedestal / legs -->
+    <polygon points="-24,24 -12,10 12,10 24,24" fill="#0B1218" stroke="{teal}" stroke-width="1.2"/>
+    <polygon points="-16,12 -22,-8 -9,-12 -6,10" fill="#182430" stroke="{teal}" stroke-width="1.2"/>
+    <polygon points="16,12 22,-8 9,-12 6,10" fill="#182430" stroke="{teal}" stroke-width="1.2"/>
+
+    <!-- 3D Rotating Spike emblem & core -->
+    <g class="spike-spin3d">
+      <polygon points="0,-30 14,-16 9,-11 0,-20 -9,-11 -14,-16" fill="#ECE8E1"/>
+      <polygon points="0,24 14,10 9,5 0,14 -9,5 -14,10" fill="#ECE8E1"/>
+      <polygon points="-28,-3 -14,-17 -9,-12 -18,-3 -9,6 -14,11" fill="#ECE8E1"/>
+      <polygon points="28,-3 14,-17 9,-12 18,-3 9,6 14,11" fill="#ECE8E1"/>
+      <polygon points="0,-16 11,-3 0,10 -11,-3" fill="{accent}" stroke="#ECE8E1" stroke-width="1.2"/>
+    </g>
+
+    <!-- Kinetic detonation shards -->
+    <g class="det-shards">
+      <polygon points="0,-42 3,-34 -3,-34" fill="{accent}"/>
+      <polygon points="0,36 3,28 -3,28" fill="{accent}"/>
+      <polygon points="-42,-3 -34,-6 -34,0" fill="{teal}"/>
+      <polygon points="42,-3 34,-6 34,0" fill="{teal}"/>
+    </g>
   </g>
 """
 
@@ -584,7 +603,11 @@ def gen_hero(t: dict[str, str]) -> str:
       @keyframes pulseDot {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.3; }} }}
       @keyframes scanBar {{ 0% {{ transform: translateY(-10px); opacity: 0; }} 20%, 80% {{ opacity: 0.7; }} 100% {{ transform: translateY(230px); opacity: 0; }} }}
       @keyframes sweep {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+      @keyframes float3d {{ 0%, 100% {{ transform: translateY(0px) scale(1); }} 50% {{ transform: translateY(-4px) scale(1.03); }} }}
+      @keyframes spinY3d {{ 0%, 100% {{ transform: scaleX(1); }} 50% {{ transform: scaleX(0.32); }} }}
       .radar {{ transform-box: fill-box; transform-origin: center; animation: sweep 7s linear infinite; }}
+      .sentinel-3d {{ transform-box: fill-box; transform-origin: center; animation: float3d 3.6s ease-in-out infinite; }}
+      .orbit-3d {{ transform-box: fill-box; transform-origin: center; animation: spinY3d 5s ease-in-out infinite; }}
     </style>
   </defs>
 
@@ -621,9 +644,21 @@ def gen_hero(t: dict[str, str]) -> str:
     <text x="{cx + strip_w / 2}" y="{cy + ch / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 {cx + strip_w / 2} {cy + ch / 2})" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="3.6" fill="#FFFFFF">{esc(CALLSIGN)} // {AGENT_NO}</text>
 
     <g transform="translate({inner_cx}, {inner_cy})">
+      <!-- 3D Isometric Mastery orbital ring -->
+      <g transform="scale(1, 0.42) translate(0, 44)">
+        <circle r="44" fill="none" stroke="#F5C451" stroke-width="1.4" stroke-dasharray="8 6" class="orbit-3d" opacity="0.7"/>
+      </g>
       <circle r="44" fill="#FF4655" opacity="0.08"/>
       <circle r="38" fill="none" stroke="#1CE8D0" stroke-width="1" opacity="0.45"/>
-      <image href="{sentinel_emblem_uri()}" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
+      <g class="sentinel-3d">
+        <image href="{sentinel_emblem_uri()}" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
+      </g>
+    </g>
+
+    <!-- Agent Mastery Portrait Tier Pips (top right of Agent Card) -->
+    <g transform="translate({cx + cw - 58}, {cy + 12})">
+      <rect x="0" y="0" width="46" height="15" fill="#0B1218" stroke="#F5C451" stroke-width="1"/>
+      <text x="23" y="10.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="900" fill="#F5C451">MASTERY</text>
     </g>
 
     <rect x="{cx + strip_w}" y="{cy}" width="{cw - strip_w}" height="2" fill="#1CE8D0" opacity="0.8" style="animation: scanBar 4.5s ease-in-out infinite;"/>
@@ -751,11 +786,43 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <defs>
     <style>
       @keyframes rowSlide {{ from {{ opacity: 0; transform: translateX(-8px); }} to {{ opacity: 1; transform: translateX(0); }} }}
-      @keyframes spikeRing {{ 0% {{ transform: scale(0.75); opacity: 0.9; }} 100% {{ transform: scale(1.6); opacity: 0; }} }}
-      @keyframes spikeCore {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.55; }} }}
-      .spike-ring-1 {{ transform-box: fill-box; transform-origin: center; animation: spikeRing 2s ease-out infinite; }}
-      .spike-ring-2 {{ transform-box: fill-box; transform-origin: center; animation: spikeRing 2s ease-out 0.7s infinite; }}
-      .spike-core {{ animation: spikeCore 1.2s ease-in-out infinite; }}
+      @keyframes spikeSpin3d {{
+        0% {{ transform: scaleX(1) scaleY(1); }}
+        25% {{ transform: scaleX(0.35) scaleY(1.04); }}
+        50% {{ transform: scaleX(1) scaleY(1); }}
+        58% {{ transform: scaleX(1.18) scaleY(1.18); }}
+        70% {{ transform: scaleX(0.85) scaleY(0.85); }}
+        100% {{ transform: scaleX(1) scaleY(1); }}
+      }}
+      @keyframes detWave1 {{
+        0%, 52% {{ transform: scale(0.35); opacity: 0; }}
+        58% {{ opacity: 0.95; }}
+        78% {{ transform: scale(1.65); opacity: 0; }}
+        100% {{ opacity: 0; }}
+      }}
+      @keyframes detWave2 {{
+        0%, 55% {{ transform: scale(0.3); opacity: 0; }}
+        62% {{ opacity: 0.9; }}
+        84% {{ transform: scale(1.9); opacity: 0; }}
+        100% {{ opacity: 0; }}
+      }}
+      @keyframes detFlash {{
+        0%, 53% {{ transform: scale(0.2); opacity: 0; }}
+        59% {{ transform: scale(1.15); opacity: 0.36; }}
+        74% {{ transform: scale(1.6); opacity: 0; }}
+        100% {{ opacity: 0; }}
+      }}
+      @keyframes detShards {{
+        0%, 54% {{ transform: scale(0.4); opacity: 0; }}
+        60% {{ transform: scale(0.95); opacity: 1; }}
+        76% {{ transform: scale(1.45); opacity: 0; }}
+        100% {{ opacity: 0; }}
+      }}
+      .spike-spin3d {{ transform-box: fill-box; transform-origin: center; animation: spikeSpin3d 5s ease-in-out infinite; }}
+      .det-wave-1 {{ transform-box: fill-box; transform-origin: center; animation: detWave1 5s ease-out infinite; }}
+      .det-wave-2 {{ transform-box: fill-box; transform-origin: center; animation: detWave2 5s ease-out infinite; }}
+      .det-flash {{ transform-box: fill-box; transform-origin: center; animation: detFlash 5s ease-out infinite; }}
+      .det-shards {{ transform-box: fill-box; transform-origin: center; animation: detShards 5s ease-out infinite; }}
     </style>
   </defs>
 
@@ -781,48 +848,60 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 5. LANGS — Primary Loadout (Paired with Act Rank, 412x276)
+# 5. LANGS — Valorant Agent Mastery Progression UI (412x276)
 # ---------------------------------------------------------------------------
 
 
 def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
     w, h = 412, 276
     langs = gh["langs"][:6]
-    bar_x, bar_y, bar_w, bar_h = 20, 62, w - 40, 12
 
-    segs = []
-    cur_x = bar_x
-    for i, lg in enumerate(langs):
-        sw = max(4.0, (lg["pct"] / 100.0) * bar_w)
-        if i == len(langs) - 1:
-            sw = max(4.0, bar_x + bar_w - cur_x)
-        segs.append(f'<rect x="{cur_x:.1f}" y="{bar_y}" width="{sw - 2:.1f}" height="{bar_h}" fill="{lg["color"]}"/>')
-        cur_x += sw
+    # Lifetime Mastery Level derived from all-time contributions + repos
+    lifetime_lvl = max(1, (gh["cal_total"] // 100) + (gh["total_repos"] // 4))
+    act_lvl = min(10, max(1, (gh["current_streak"] // 2) + 1))
+
+    # 10-segment Act Mastery XP track
+    pip_w = (w - 40 - 9 * 4) / 10
+    act_pips = []
+    for p_i in range(10):
+        px = 20 + p_i * (pip_w + 4)
+        active = p_i < act_lvl
+        col = t["gold"] if p_i >= 8 else (t["teal"] if active else t["bar_track"])
+        act_pips.append(
+            f'<rect x="{px:.1f}" y="58" width="{pip_w:.1f}" height="6" fill="{col}" '
+            f'style="animation: xpPop 0.4s ease-out {p_i * 0.06:.2f}s both;"/>'
+        )
 
     rows = []
     for i, lg in enumerate(langs):
-        ry = 108 + i * 27
-        fw = max(6.0, (lg["pct"] / 100.0) * 186)
+        ry = 104 + i * 27
+        lvl = max(1, min(10, round(lg["pct"] / 4.0) + 1))
+        fw = max(8.0, (lg["pct"] / 100.0) * 164)
         rows.append(
-            f'<text x="20" y="{ry}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t["muted"]}">0{i + 1}</text>'
-            f'<text x="44" y="{ry}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["text"]}">{esc(lg["name"])}</text>'
-            f'<rect x="150" y="{ry - 8}" width="186" height="7" fill="{t["bar_track"]}"/>'
-            f'<rect x="150" y="{ry - 8}" width="{fw:.1f}" height="7" fill="{lg["color"]}" '
+            f'<rect x="18" y="{ry - 11}" width="32" height="14" fill="{t["key_bg"]}" stroke="{lg["color"]}" stroke-width="1"/>'
+            f'<text x="34" y="{ry - 1}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="900" fill="{lg["color"]}">LV{lvl}</text>'
+            f'<text x="58" y="{ry}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["text"]}">{esc(lg["name"])}</text>'
+            f'<rect x="164" y="{ry - 8}" width="164" height="7" fill="{t["bar_track"]}"/>'
+            f'<rect x="164" y="{ry - 8}" width="{fw:.1f}" height="7" fill="{lg["color"]}" '
             f'style="transform-box: fill-box; transform-origin: left center; animation: lgBar 0.9s ease-out {i * 0.1:.2f}s both;"/>'
-            f'<text x="{w - 20}" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="11" font-weight="800" fill="{t["text"]}">{lg["pct"]:.1f}%</text>'
+            f'<text x="{w - 20}" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" fill="{t["muted"]}">{lg["pct"]:.1f}%</text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Primary Loadout Languages">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Agent Mastery Loadout">
   <defs>
-    <style>@keyframes lgBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}</style>
+    <style>
+      @keyframes lgBar {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+      @keyframes xpPop {{ from {{ opacity: 0; transform: scaleY(0.2); }} to {{ opacity: 1; transform: scaleY(1); }} }}
+    </style>
   </defs>
   <polygon points="0,0 {w - 20},0 {w},20 {w},42 0,42" fill="{t['ink_panel']}"/>
-  <rect x="0" y="39" width="84" height="3" fill="{t['teal']}"/>
-  <text x="20" y="26" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['ink_text']}">PRIMARY LOADOUT</text>
-  <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#1CE8D0">TOP LANGS</text>
+  <rect x="0" y="39" width="96" height="3" fill="{t['gold']}"/>
+  <text x="18" y="26" font-family="{FONT_MONO}" font-size="10.5" font-weight="900" letter-spacing="1.6" fill="{t['ink_text']}">AGENT MASTERY</text>
+  <text x="{w - 24}" y="26" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1" fill="#F5C451">ACT LVL {act_lvl}/10 · LIFE {lifetime_lvl}</text>
 
   <rect x="0" y="42" width="{w}" height="{h - 42}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1"/>
-  {"".join(segs)}
+  <text x="20" y="79" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">ACT MASTERY TRACK  ·  TOP LANGUAGES BY MP</text>
+  {"".join(act_pips)}
   {"".join(rows)}
 </svg>"""
 
