@@ -829,7 +829,7 @@ def gen_social_pill(label: str, sub: str, accent: str, t: dict[str, str]) -> str
 
 def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     """Unified Career card: exact equilateral Rank Triangle + horizontal Spike panel + horizontal rank-sorted Timeline."""
-    w, h = 840, 384
+    w, h = 840, 404
     mode = t["mode"]
     overall_name, overall_col = compute_rank(gh["total_commits"], gh["total_stars"], gh["total_prs"], gh["longest_streak"])
     since = gh.get("since_year", 2021)
@@ -895,8 +895,42 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     streak_ratio = min(1.0, gh["current_streak"] / max(gh["longest_streak"], 1)) if gh["longest_streak"] > 0 else 0.0
     streak_bar_w = 276
 
+    # Build the 9 glossy colored mini-triangles inside the official ActRank_lvl5 border
+    desc_tiers = sorted(stats_list, key=lambda x: (tier_order.get(x[3], 0), x[1]), reverse=True)
+    bx, by, bs = tcx - 94.0, 56.0, 188.0
+    mtw, mth = 40.0, 34.0
+    mhalf = mtw / 2.0
+    mini_up = [
+        (tcx, 102.0),
+        (tcx - mhalf, 102.0 + mth),
+        (tcx + mhalf, 102.0 + mth),
+        (tcx - mtw, 102.0 + 2 * mth),
+        (tcx, 102.0 + 2 * mth),
+        (tcx + mtw, 102.0 + 2 * mth),
+    ]
+    mini_inv = [
+        (tcx, 102.0 + mth),
+        (tcx - mhalf, 102.0 + 2 * mth),
+        (tcx + mhalf, 102.0 + 2 * mth),
+    ]
+    mini_tris = []
+    for idx, (mx, my) in enumerate(mini_up):
+        col = desc_tiers[idx][4]
+        mini_tris.append(
+            f'<polygon points="{mx:.1f},{my:.1f} {mx + mhalf:.1f},{my + mth:.1f} {mx - mhalf:.1f},{my + mth:.1f}" '
+            f'fill="{col}" fill-opacity="0.88" stroke="#0B1218" stroke-width="1.4"/>'
+            f'<polygon points="{mx:.1f},{my + 1:.1f} {mx:.1f},{my + mth - 1:.1f} {mx - mhalf + 2:.1f},{my + mth - 1:.1f}" fill="#FFFFFF" opacity="0.22"/>'
+        )
+    for idx, (mx, my) in enumerate(mini_inv):
+        col = desc_tiers[6 + idx][4]
+        mini_tris.append(
+            f'<polygon points="{mx - mhalf:.1f},{my:.1f} {mx + mhalf:.1f},{my:.1f} {mx:.1f},{my + mth:.1f}" '
+            f'fill="{col}" fill-opacity="0.76" stroke="#0B1218" stroke-width="1.4"/>'
+            f'<polygon points="{mx - mhalf + 2:.1f},{my + 1:.1f} {mx:.1f},{my + 1:.1f} {mx:.1f},{my + mth - 2:.1f}" fill="#FFFFFF" opacity="0.16"/>'
+        )
+
     # Bottom: Full-width Horizontal Rank-Sorted Timeline (9 evenly spaced nodes)
-    tl_y = 324
+    tl_y = 342
     tl_x0, tl_x1 = 48.0, 792.0
     step = (tl_x1 - tl_x0) / (len(stats_list) - 1)
     tl_connectors = []
@@ -959,13 +993,13 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <rect x="2" y="50" width="60" height="2.5" fill="{t['accent']}"/>
   <rect x="776" y="50" width="60" height="2.5" fill="{overall_col}"/>
 
-  <!-- Left: Official Valorant Act-Rank Level 5 border framing Overall Rank -->
+  <!-- Left: Official Valorant Act-Rank Level 5 border + 9 real tier triangles + center crest -->
   <g>
-    <image href="{act_rank_border_uri()}" x="{tcx - 102:.1f}" y="56" width="204" height="204" preserveAspectRatio="xMidYMid meet" class="tri-rim"/>
-    <circle cx="{tcx:.1f}" cy="172" r="36" fill="{overall_col}" class="tier-halo"/>
-    <image href="{rank_icon_uri(overall_name)}" x="{tcx - 26:.1f}" y="140" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>
-    <text x="{tcx:.1f}" y="206" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" letter-spacing="1.6" fill="{overall_col}">{esc(overall_name)}</text>
-    <text x="{tcx:.1f}" y="219" text-anchor="middle" font-family="{FONT_MONO}" font-size="7" font-weight="800" letter-spacing="1.2" fill="{t['muted']}">OVERALL TIER</text>
+    <image href="{act_rank_border_uri()}" x="{bx:.1f}" y="{by:.1f}" width="{bs:.1f}" height="{bs:.1f}" preserveAspectRatio="xMidYMid meet"/>
+    {"".join(mini_tris)}
+    <image href="{rank_icon_uri(overall_name)}" x="{tcx - 32:.1f}" y="138" width="64" height="64" preserveAspectRatio="xMidYMid meet" class="tri-rim"/>
+    <text x="{tcx:.1f}" y="261" text-anchor="middle" font-family="{FONT_SANS}" font-size="14" font-weight="900" letter-spacing="2" fill="{overall_col}">{esc(overall_name)}</text>
+    <text x="{tcx:.1f}" y="274" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.2" font-weight="700" letter-spacing="1.4" fill="{t['muted']}">OVERALL TIER</text>
   </g>
 
   <!-- Right: Wide Horizontal Coding Streak Spike panel -->
@@ -987,7 +1021,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   <text x="{sx + 228 + streak_bar_w}" y="{sy + 136}" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="700" fill="{t['muted']}">{gh['longest_streak']}d</text>
 
   <!-- Bottom: Full-width Horizontal Rank-Sorted Timeline (transparent icons, segmented connectors) -->
-  <line x1="2" y1="268" x2="836" y2="268" stroke="{t['border_soft']}" stroke-width="1"/>
+  <line x1="2" y1="288" x2="836" y2="288" stroke="{t['border_soft']}" stroke-width="1"/>
   {"".join(tl_connectors)}
   {"".join(tl_nodes)}
 </svg>"""
@@ -1057,7 +1091,7 @@ def gen_langs(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 
 def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
-    w, h = 840, 384
+    w, h = 840, 404
 
     def tier(val: int, th: tuple[int, int, int, int]) -> tuple[str, str]:
         if val >= th[3]:
