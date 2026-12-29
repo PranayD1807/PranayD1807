@@ -289,21 +289,72 @@ def chamfer_path(x: float, y: float, w: float, h: float, cut: float = 14) -> str
     )
 
 
+TIER_NAMES = ["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND", "ASCENDANT", "IMMORTAL", "RADIANT"]
+TIER_COLORS = {
+    "BRONZE": "#D9926A",
+    "SILVER": "#CBD5E1",
+    "GOLD": "#F5C451",
+    "PLATINUM": "#38BDF8",
+    "DIAMOND": "#A78BFA",
+    "ASCENDANT": "#1CE8D0",
+    "IMMORTAL": "#FF4655",
+    "RADIANT": "#FDE68A",
+}
+TIER_ORDER = {name: i + 1 for i, name in enumerate(TIER_NAMES)}
+
+
+def stat_tier(val: int, th: tuple[int, int, int, int, int, int, int]) -> tuple[str, str]:
+    """Unified 8-tier Valorant scale: (SILVER, GOLD, PLATINUM, DIAMOND, ASCENDANT, IMMORTAL, RADIANT)."""
+    idx = 0
+    for threshold in th:
+        if val >= threshold:
+            idx += 1
+        else:
+            break
+    name = TIER_NAMES[idx]
+    return name, TIER_COLORS[name]
+
+
+def compute_stat_tiers(gh: dict[str, Any]) -> list[tuple[str, int, str, str, str]]:
+    """Single source of truth for all 9 career stat milestones and their tiers."""
+    since = int(gh.get("since_year", 2021))
+    years_active = max(1, dt.datetime.now(dt.timezone.utc).year - since)
+    return [
+        ("TOTAL", gh["cal_total"], fmt_num(gh["cal_total"]), *stat_tier(gh["cal_total"], (100, 300, 600, 1000, 1800, 2800, 4500))),
+        ("COMMITS", gh["total_commits"], fmt_num(gh["total_commits"]), *stat_tier(gh["total_commits"], (100, 250, 500, 900, 1500, 2500, 4000))),
+        ("PRs", gh["total_prs"], fmt_num(gh["total_prs"]), *stat_tier(gh["total_prs"], (5, 15, 30, 50, 85, 150, 250))),
+        ("ISSUES", gh["total_issues"], fmt_num(gh["total_issues"]), *stat_tier(gh["total_issues"], (5, 10, 20, 35, 60, 100, 180))),
+        ("STARS", gh["total_stars"], fmt_num(gh["total_stars"]), *stat_tier(gh["total_stars"], (5, 15, 30, 60, 100, 200, 400))),
+        ("REPOS", gh["total_repos"], fmt_num(gh["total_repos"]), *stat_tier(gh["total_repos"], (3, 8, 15, 25, 40, 60, 100))),
+        ("STREAK", gh["longest_streak"], f"{gh['longest_streak']}d", *stat_tier(gh["longest_streak"], (5, 10, 21, 35, 60, 100, 180))),
+        ("YEARS", years_active, f"{years_active}y", *stat_tier(years_active, (1, 2, 3, 4, 5, 7, 10))),
+        ("FOLLOW", gh["followers"], fmt_num(gh["followers"]), *stat_tier(gh["followers"], (5, 15, 30, 60, 100, 250, 500))),
+    ]
+
+
+def compute_rank_from_stats(stats_list: list[tuple[str, int, str, str, str]]) -> tuple[str, str]:
+    """Overall rank is the rounded average tier across all 9 stat milestones."""
+    avg = sum(TIER_ORDER[s[3]] for s in stats_list) / max(len(stats_list), 1)
+    idx = max(0, min(len(TIER_NAMES) - 1, round(avg) - 1))
+    name = TIER_NAMES[idx]
+    return name, TIER_COLORS[name]
+
+
 def compute_rank(total_commits: int, stars: int, prs: int, streak_longest: int) -> tuple[str, str]:
     score = total_commits * 0.4 + stars * 15 + prs * 8 + streak_longest * 4
     if score >= 6000:
-        return "RADIANT", "#F5C451"
+        return "RADIANT", TIER_COLORS["RADIANT"]
     if score >= 4000:
-        return "IMMORTAL", "#FF4655"
+        return "IMMORTAL", TIER_COLORS["IMMORTAL"]
     if score >= 2500:
-        return "ASCENDANT", "#1CE8D0"
+        return "ASCENDANT", TIER_COLORS["ASCENDANT"]
     if score >= 1500:
-        return "DIAMOND", "#A78BFA"
+        return "DIAMOND", TIER_COLORS["DIAMOND"]
     if score >= 750:
-        return "PLATINUM", "#38BDF8"
+        return "PLATINUM", TIER_COLORS["PLATINUM"]
     if score >= 300:
-        return "GOLD", "#D97706"
-    return "SILVER", "#CBD5E1"
+        return "GOLD", TIER_COLORS["GOLD"]
+    return "SILVER", TIER_COLORS["SILVER"]
 
 
 def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
@@ -809,35 +860,11 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     """Unified Career card: exact equilateral Rank Triangle + horizontal Spike panel + horizontal rank-sorted Timeline."""
     w, h = 840, 404
     mode = t["mode"]
-    overall_name, overall_col = compute_rank(gh["total_commits"], gh["total_stars"], gh["total_prs"], gh["longest_streak"])
     since = gh.get("since_year", 2021)
     years_active = max(1, dt.datetime.now(dt.timezone.utc).year - int(since))
-
-    tier_order = {"RADIANT": 5, "IMMORTAL": 4, "DIAMOND": 3, "SILVER": 2, "BRONZE": 1}
-
-    def tier(val: int, th: tuple[int, int, int, int]) -> tuple[str, str]:
-        if val >= th[3]:
-            return "RADIANT", t["gold"]
-        if val >= th[2]:
-            return "IMMORTAL", t["accent"]
-        if val >= th[1]:
-            return "DIAMOND", t["teal"]
-        if val >= th[0]:
-            return "SILVER", t["silver"]
-        return "BRONZE", t["bronze"]
-
-    stats_list = [
-        ("TOTAL", gh["cal_total"], fmt_num(gh["cal_total"]), *tier(gh["cal_total"], (300, 900, 1800, 3500))),
-        ("COMMITS", gh["total_commits"], fmt_num(gh["total_commits"]), *tier(gh["total_commits"], (250, 750, 1500, 3000))),
-        ("PRs", gh["total_prs"], fmt_num(gh["total_prs"]), *tier(gh["total_prs"], (20, 50, 120, 250))),
-        ("ISSUES", gh["total_issues"], fmt_num(gh["total_issues"]), *tier(gh["total_issues"], (10, 25, 60, 120))),
-        ("STARS", gh["total_stars"], fmt_num(gh["total_stars"]), *tier(gh["total_stars"], (10, 30, 75, 200))),
-        ("REPOS", gh["total_repos"], fmt_num(gh["total_repos"]), *tier(gh["total_repos"], (5, 15, 30, 50))),
-        ("STREAK", gh["longest_streak"], f"{gh['longest_streak']}d", *tier(gh["longest_streak"], (10, 30, 60, 120))),
-        ("YEARS", years_active, f"{years_active}y", *tier(years_active, (1, 3, 5, 8))),
-        ("FOLLOW", gh["followers"], fmt_num(gh["followers"]), *tier(gh["followers"], (10, 25, 75, 200))),
-    ]
-    stats_list.sort(key=lambda x: (tier_order.get(x[3], 0), x[1]), reverse=False)
+    stats_list = compute_stat_tiers(gh)
+    overall_name, overall_col = compute_rank_from_stats(stats_list)
+    stats_list.sort(key=lambda x: (TIER_ORDER.get(x[3], 0), x[1]), reverse=False)
 
     # Top-left: Mathematically exact EQUILATERAL triangle (side = 200, height = 173.2)
     frame_outer = "#475569" if mode == "dark" else "#94A3B8"
@@ -873,8 +900,8 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     streak_ratio = min(1.0, gh["current_streak"] / max(gh["longest_streak"], 1)) if gh["longest_streak"] > 0 else 0.0
     streak_bar_w = 276
 
-    # Build the 9 glossy colored mini-triangles inside the official ActRank_lvl5 border
-    desc_tiers = sorted(stats_list, key=lambda x: (tier_order.get(x[3], 0), x[1]), reverse=True)
+    # Build the 9 glossy colored mini-triangles (no longer drawn; kept clean inside ActRank_lvl5 border)
+    desc_tiers = sorted(stats_list, key=lambda x: (TIER_ORDER.get(x[3], 0), x[1]), reverse=True)
     bx, by, bs = tcx - 94.0, 56.0, 188.0
     mtw, mth = 40.0, 34.0
     mhalf = mtw / 2.0
