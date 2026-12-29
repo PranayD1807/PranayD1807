@@ -213,8 +213,35 @@ def load_asset_data_uri(rel_path: str) -> str:
     return f"data:image/png;base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
 
 
-def sentinel_emblem_uri() -> str:
-    return load_asset_data_uri("sentinel.png")
+def role_icon_uri(role_name: str) -> str:
+    slug = role_name.strip().lower()
+    return load_asset_data_uri(f"roles/{slug}.png") or load_asset_data_uri("sentinel.png")
+
+
+def compute_agent_role(gh: dict[str, Any]) -> tuple[str, str]:
+    """Assign Valorant Agent Role dynamically from real GitHub activity."""
+    commits = gh["total_commits"]
+    prs = gh["total_prs"]
+    issues = gh["total_issues"]
+    repos = max(gh["total_repos"], 1)
+    stars = gh["total_stars"]
+    langs = gh.get("langs", [])
+    top_pct = langs[0]["pct"] if langs else 100.0
+
+    collab_ratio = (prs + issues) / max(commits, 1)
+    velocity = commits / repos
+
+    # High-output shipper: strong commit velocity per repo
+    if commits >= 1500 and velocity >= 50:
+        return "DUELIST", "HIGH COMMIT VELOCITY"
+    # Collaborator / Recon: strong PR + issue participation
+    if collab_ratio >= 0.12:
+        return "INITIATOR", "HIGH PR / ISSUE RECON"
+    # Balanced ecosystem architect: broad multi-language stack + stars
+    if len(langs) >= 6 and stars >= 40 and top_pct < 45.0:
+        return "CONTROLLER", "MULTI-STACK ARCHITECT"
+    # Reliable builder / systems defender (default)
+    return "SENTINEL", "RELIABLE BUILDER"
 
 
 def rank_icon_uri(rank_name: str) -> str:
@@ -592,11 +619,12 @@ def demo_leetcode_data() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def gen_hero(t: dict[str, str]) -> str:
+def gen_hero(t: dict[str, str], gh: dict[str, Any] | None = None) -> str:
     w, h = 840, 268
     mode = t["mode"]
     is_light = mode == "light"
     outer = chamfer_path(2, 2, w - 4, h - 4, cut=24)
+    role_name, role_reason = compute_agent_role(gh) if gh else (AGENT_ROLE, "RELIABLE BUILDER")
 
     role_svg = []
     dur = len(ROLE_LINES) * 3.6
@@ -681,7 +709,7 @@ def gen_hero(t: dict[str, str]) -> str:
       <circle r="44" fill="#FF4655" opacity="0.08"/>
       <circle r="38" fill="none" stroke="#1CE8D0" stroke-width="1" opacity="0.45"/>
       <g class="sentinel-3d">
-        <image href="{sentinel_emblem_uri()}" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
+        <image href="{role_icon_uri(role_name)}" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
 
@@ -695,7 +723,7 @@ def gen_hero(t: dict[str, str]) -> str:
 
     <rect x="{cx + strip_w}" y="{cy + ch - 44}" width="{cw - strip_w}" height="44" fill="#0B1218" opacity="0.94"/>
     <text x="{inner_cx}" y="{cy + ch - 23}" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="2.2" fill="#ECE8E1">{esc(CALLSIGN)}</text>
-    <text x="{inner_cx}" y="{cy + ch - 9}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="1.6" fill="#1CE8D0">{AGENT_ROLE}</text>
+    <text x="{inner_cx}" y="{cy + ch - 9}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.2" font-weight="700" letter-spacing="1.4" fill="#1CE8D0">{esc(role_name)}</text>
   </g>
 </svg>"""
 
@@ -1368,7 +1396,7 @@ def main() -> None:
     lc = fetch_leetcode_data(LEETCODE_USERNAME, use_demo=args.demo)
 
     for mode, t in THEMES.items():
-        write_svg(out_dir, f"hero-{mode}.svg", gen_hero(t))
+        write_svg(out_dir, f"hero-{mode}.svg", gen_hero(t, gh))
         write_svg(out_dir, f"abilities-{mode}.svg", gen_abilities(t))
         write_svg(out_dir, f"social-linkedin-{mode}.svg", gen_social_pill("LINKEDIN", "↗", "#0A66C2", t))
         write_svg(out_dir, f"social-portfolio-{mode}.svg", gen_social_pill("PORTFOLIO", "↗", t["accent"], t))
