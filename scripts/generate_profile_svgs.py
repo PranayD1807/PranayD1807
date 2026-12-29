@@ -759,7 +759,7 @@ def gen_hero(t: dict[str, str]) -> str:
   <text x="206" y="27" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.6" fill="{sub_meta}">CALLSIGN: {esc(CALLSIGN)}</text>
 
   <circle cx="{w - 150}" cy="23" r="4" fill="#34D399" style="animation: pulseDot 1.8s ease-in-out infinite;"/>
-  <text x="{w - 140}" y="27" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#34D399">LOCKED IN · READY</text>
+  <text x="{w - 140}" y="27" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#34D399">AGENT SELECT · READY</text>
 
   <text x="50" y="118" font-family="{FONT_SANS}" font-size="48" font-weight="900" letter-spacing="2.2" fill="{t['text']}">{esc(DISPLAY_NAME)}</text>
   <rect x="52" y="132" width="120" height="3.5" fill="{t['accent']}"/>
@@ -932,8 +932,12 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
   {"".join(cells)}
 
   <path d="{rp}" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.2"/>
-  <circle cx="{rx + 20}" cy="{ry + 22}" r="3.5" fill="{t['accent']}" class="live-dot"/>
-  <text x="{rx + 30}" y="{ry + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['accent']}">ACTIVE STREAK</text>
+  <!-- Subtle planted Spike emblem -->
+  <g transform="translate({rx + 20}, {ry + 21})" class="live-dot">
+    <polygon points="0,-6 5,0 0,6 -5,0" fill="none" stroke="{t['accent']}" stroke-width="1.4"/>
+    <circle r="1.8" fill="{t['accent']}"/>
+  </g>
+  <text x="{rx + 32}" y="{ry + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="{t['accent']}">SPIKE · STREAK</text>
   <text x="{rx + rw - 18}" y="{ry + 26}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1" fill="{rank_color}">{esc(rank_name)}</text>
 
   <g transform="translate({rx + 68}, {ry + 88})">
@@ -1076,6 +1080,13 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
         name = r["name"] if len(r["name"]) <= 24 else r["name"][:22] + ".."
         share_w = max(24.0, (r["commits"] / max_commits) * 352)
         delay = i * 0.12
+        top_tag = "TOP FRAG" if i == 0 else "COMMITS"
+        spike_mark = (
+            f'<polygon points="{rx + 320},{ry + 40} {rx + 323.5},{ry + 36.5} {rx + 327},{ry + 40} {rx + 323.5},{ry + 43.5}" '
+            f'fill="{t["accent"]}" opacity="0.9"/>'
+            if i == 0
+            else ""
+        )
         cards.append(
             f'<path d="{rp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.1"/>'
             f'<rect x="{rx}" y="{ry}" width="4" height="60" fill="{r["lang_color"]}"/>'
@@ -1084,7 +1095,8 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
             f'<text x="{rx + 42}" y="{ry + 27}" font-family="{FONT_MONO}" font-size="13.5" font-weight="800" fill="{t["text"]}">{esc(name)}</text>'
             f'<text x="{rx + 42}" y="{ry + 45}" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{t["muted"]}">● {esc(r["lang"])}   ★ {r["stars"]}   ⑂ {r["forks"]}</text>'
             f'<text x="{rx + 366}" y="{ry + 29}" text-anchor="end" font-family="{FONT_SANS}" font-size="18" font-weight="900" fill="{t["accent"]}">{r["commits"]}</text>'
-            f'<text x="{rx + 366}" y="{ry + 44}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="{t["muted"]}">COMMITS</text>'
+            f'{spike_mark}'
+            f'<text x="{rx + 366}" y="{ry + 44}" text-anchor="end" font-family="{FONT_MONO}" font-size="8" font-weight="800" letter-spacing="0.8" fill="{t["accent"] if i == 0 else t["muted"]}">{top_tag}</text>'
             f'<rect x="{rx + 14}" y="{ry + 54}" width="352" height="2.5" fill="{t["bar_track"]}"/>'
             f'<rect x="{rx + 14}" y="{ry + 54}" width="{share_w:.1f}" height="2.5" fill="{r["lang_color"]}" '
             f'style="transform-box: fill-box; transform-origin: left center; animation: repoBar 1s ease-out {delay:.2f}s both;"/>'
@@ -1106,7 +1118,7 @@ def gen_repos(gh: dict[str, Any], t: dict[str, str]) -> str:
 
 def gen_leetcode(lc: dict[str, Any], t: dict[str, str]) -> str:
     w, h = 412, 252
-    shell = tactical_card_shell(w, h, t, "// 05 · AIM LAB", cut=14, right_tag=f"LC/{lc['username']}")
+    shell = tactical_card_shell(w, h, t, "// 05 · THE RANGE", cut=14, right_tag=f"LC/{lc['username']}")
     total_pct = lc["solved_all"] / max(lc["total_all"], 1)
     circ = 2 * math.pi * 44
     target_offset = circ * (1.0 - min(1.0, max(0.04, total_pct)))
@@ -1163,7 +1175,7 @@ def gen_quote(t: dict[str, str]) -> str:
     w, h = 412, 252
     day_idx = dt.datetime.now(dt.timezone.utc).timetuple().tm_yday
     quote, author = QUOTES[day_idx % len(QUOTES)]
-    shell = tactical_card_shell(w, h, t, "// 06 · COMMS", cut=14, right_tag="DAILY LOG")
+    shell = tactical_card_shell(w, h, t, "// 06 · COMMS", cut=14, right_tag="TAC-TIMEOUT")
 
     lines = wrap_text(f'"{quote}"', max_chars=34, max_lines=4)
     start_y = 118 if len(lines) <= 3 else 106
@@ -1203,7 +1215,7 @@ def gen_quote(t: dict[str, str]) -> str:
 
 def gen_techstack(t: dict[str, str]) -> str:
     w, h = 840, 260
-    shell = tactical_card_shell(w, h, t, "// 07 · ARSENAL & TECH STACK", cut=16, right_tag="26 TOOLS")
+    shell = tactical_card_shell(w, h, t, "// 07 · ARSENAL & TECH STACK", cut=16, right_tag="BUY PHASE · 26 TOOLS")
 
     rows = []
     for i, (cat, items) in enumerate(TECH_CATEGORIES):
