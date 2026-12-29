@@ -744,20 +744,30 @@ def gen_abilities(t: dict[str, str]) -> str:
     start_x, start_y = 2, 36
     slots = []
 
+    ability_colors = {
+        "Q": t["teal"],
+        "E": t["accent"],
+        "C": "#A78BFA" if t["mode"] == "dark" else "#7C3AED",
+        "X": t["gold"],
+    }
+    ability_charges = {"Q": 2, "E": 1, "C": 3, "X": 7}
+
     for i, ab in enumerate(ABILITIES):
         is_ult = ab["key"] == "X"
         ci, ri = i % 2, i // 2
         x = start_x + ci * (card_w + gap_x)
         y = start_y + ri * (card_h + gap_y)
-        accent = t["gold"] if is_ult else (t["accent"] if ab["key"] == "E" else t["teal"])
+        accent = ability_colors[ab["key"]]
+        n_bars = ability_charges[ab["key"]]
         cp = chamfer_path(x, y, card_w, card_h, cut=12)
         kp = chamfer_path(x + 16, y + 16, 30, 26, cut=5)
-        # Uniform 7-segment bar across all 4 cards (subtle staggered pulse on Ultimate)
+        bar_w = 56 if n_bars == 1 else (36 if n_bars == 2 else (28 if n_bars == 3 else 16))
+        bar_gap = 6
         pips_svg = "".join(
-            f'<rect x="{x + 16 + p_i * 22}" y="{y + card_h - 15}" width="16" height="4" fill="{accent}" '
-            f'opacity="{"0.25" if is_ult else ("0.95" if p_i < 5 else "0.22")}" '
-            f'style="animation: ultPip {2.6 if is_ult else 3.4:.1f}s ease-in-out {p_i * 0.16:.2f}s infinite;"/>'
-            for p_i in range(7)
+            f'<rect x="{x + 16 + p_i * (bar_w + bar_gap)}" y="{y + card_h - 15}" width="{bar_w}" height="4" fill="{accent}" '
+            f'opacity="{"0.25" if is_ult else "0.9"}" '
+            f'style="animation: ultPip {2.6 if is_ult else 3.2:.1f}s ease-in-out {p_i * 0.18:.2f}s infinite;"/>'
+            for p_i in range(n_bars)
         )
 
         icon_cls = ' class="ult-pulse"' if is_ult else ""
