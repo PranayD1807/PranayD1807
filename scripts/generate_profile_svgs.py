@@ -227,7 +227,10 @@ def spike_icon_uri() -> str:
 
 
 def map_banner_uri(map_slug: str) -> str:
-    return load_asset_data_uri(f"maps/{map_slug}.png")
+    p = ASSETS_DIR / f"maps/{map_slug}.jpg"
+    if not p.exists():
+        return ""
+    return f"data:image/jpeg;base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
 
 
 # ---------------------------------------------------------------------------
@@ -325,28 +328,29 @@ def ability_icon(key: str, cx: float, cy: float, color: str) -> str:
 
 
 def spike_graphic(cx: float, cy: float, accent: str, teal: str) -> str:
-    """Wiki-accurate Valorant Spike animation:
-    - Slow->fast pulse phases -> closing white sphere (final 7s cue)
-    - Expanding dark blast sphere + crimson edge rim
-    """
+    """Wiki-accurate Valorant Spike HUD emblem + closing white sphere + expanding black blast."""
     return f"""
+  <defs>
+    <clipPath id="spike-icon-clip">
+      <polygon points="0,-36 36,0 0,36 -36,0"/>
+    </clipPath>
+  </defs>
   <g transform="translate({cx}, {cy})">
-    <!-- 3D Isometric blast-radius / audio warning ring -->
     <g transform="translate(0, 32) scale(1, 0.34)">
       <circle r="54" fill="none" stroke="{teal}" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.4"/>
       <circle r="46" fill="none" stroke="{accent}" stroke-width="2" class="det-wave-1"/>
     </g>
 
-    <!-- Closing white warning sphere (final 7-second phase) -->
-    <circle cy="2" r="46" fill="none" stroke="#ECE8E1" stroke-width="1.8" class="closing-sphere"/>
+    <circle cy="0" r="46" fill="none" stroke="#ECE8E1" stroke-width="1.8" class="closing-sphere"/>
 
-    <!-- Official Valorant Spike asset -->
     <g class="spike-float">
-      <image href="{spike_icon_uri()}" x="-40" y="-44" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
+      <polygon points="0,-38 38,0 0,38 -38,0" fill="#0B1218" stroke="{accent}" stroke-width="1.6"/>
+      <g clip-path="url(#spike-icon-clip)">
+        <image href="{spike_icon_uri()}" x="-32" y="-32" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+      </g>
     </g>
 
-    <!-- Expanding black detonation sphere with crisp crimson/white rim -->
-    <circle cy="2" r="44" fill="#05080C" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
+    <circle cy="0" r="44" fill="#05080C" stroke="{accent}" stroke-width="2.2" class="blast-sphere"/>
   </g>
 """
 
@@ -800,19 +804,21 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     ]
     row_svgs = []
     for i, (label, val, col, tag) in enumerate(rows):
-        ry = 64 + i * 31
+        ry = 78 + i * 29
         row_svgs.append(
             f'<g style="animation: rowSlide 0.55s ease-out {i * 0.08:.2f}s both;">'
-            f'<rect x="24" y="{ry - 18}" width="470" height="26" fill="{t["surface"] if i % 2 == 0 else "none"}"/>'
-            f'<rect x="24" y="{ry - 18}" width="3" height="26" fill="{col}" opacity="0.85"/>'
-            f'<text x="38" y="{ry - 1}" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1" fill="{t["text"]}">{esc(label)}</text>'
-            f'<text x="360" y="{ry - 1}" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{t["muted"]}">{esc(tag)}</text>'
-            f'<text x="480" y="{ry}" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" fill="{col}">{esc(val)}</text>'
+            f'<rect x="2" y="{ry - 17}" width="498" height="25" fill="{t["surface"] if i % 2 == 0 else "none"}"/>'
+            f'<rect x="2" y="{ry - 17}" width="3.5" height="25" fill="{col}" opacity="0.9"/>'
+            f'<text x="16" y="{ry}" font-family="{FONT_MONO}" font-size="11" font-weight="700" letter-spacing="1" fill="{t["text"]}">{esc(label)}</text>'
+            f'<text x="366" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="{t["muted"]}">{esc(tag)}</text>'
+            f'<text x="486" y="{ry + 1}" text-anchor="end" font-family="{FONT_SANS}" font-size="16" font-weight="900" fill="{col}">{esc(val)}</text>'
             f'</g>'
         )
 
-    sx, sy, sw, sh = 524, 18, 294, 230
+    sx, sy, sw, sh = 524, 18, 294, 234
     sp = chamfer_path(sx, sy, sw, sh, cut=18)
+    badge_w = max(136, len(rank_name) * 8.5 + 58)
+    badge_x = 500 - badge_w
 
     streak_ratio = min(1.0, gh["current_streak"] / max(gh["longest_streak"], 1)) if gh["longest_streak"] > 0 else 0.0
     streak_bar_w = sw - 48
@@ -848,15 +854,21 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
     </style>
   </defs>
 
-  <text x="24" y="28" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="2" fill="{t['accent']}">// GITHUB STATS</text>
-  <text x="480" y="28" text-anchor="end" font-family="{FONT_MONO}" font-size="10" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME · SINCE {since}</text>
-  <line x1="24" y1="38" x2="494" y2="38" stroke="{t['border']}" stroke-width="1.2"/>
-  <rect x="24" y="37" width="60" height="2.5" fill="{t['accent']}"/>
+  <text x="2" y="28" font-family="{FONT_MONO}" font-size="11.5" font-weight="800" letter-spacing="2" fill="{t['accent']}">// GITHUB STATS</text>
+  <text x="2" y="44" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['muted']}">ALL-TIME · SINCE {since}</text>
+
+  <rect x="{badge_x}" y="12" width="{badge_w}" height="34" fill="{t['surface']}" stroke="{rank_color}" stroke-width="1.5"/>
+  <rect x="{badge_x}" y="12" width="4" height="34" fill="{rank_color}"/>
+  <image href="{rank_icon_uri(rank_name)}" x="{badge_x + 12}" y="16" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>
+  <text x="{badge_x + 44}" y="26" font-family="{FONT_MONO}" font-size="7.5" font-weight="700" letter-spacing="1" fill="{t['muted']}">OVERALL TIER</text>
+  <text x="{badge_x + 44}" y="40" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="0.8" fill="{rank_color}">{esc(rank_name)}</text>
+
+  <line x1="2" y1="53" x2="500" y2="53" stroke="{t['border']}" stroke-width="1.2"/>
+  <rect x="2" y="52" width="60" height="2.5" fill="{t['accent']}"/>
   {"".join(row_svgs)}
-  <line x1="24" y1="244" x2="494" y2="244" stroke="{t['border']}" stroke-width="1"/>
-  <text x="24" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
-  <image href="{rank_icon_uri(rank_name)}" x="{480 - len(rank_name) * 7.5 - 64}" y="246" width="16" height="16" preserveAspectRatio="xMidYMid meet"/>
-  <text x="480" y="258" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" fill="{rank_color}">TIER: {esc(rank_name)}</text>
+  <line x1="2" y1="242" x2="500" y2="242" stroke="{t['border']}" stroke-width="1"/>
+  <text x="2" y="258" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t['muted']}">ALL-TIME CONTRIBUTIONS: <tspan fill="{t['teal']}">{fmt_num(gh['cal_total'])}</tspan></text>
+  <text x="500" y="258" text-anchor="end" font-family="{FONT_MONO}" font-size="9" font-weight="700" fill="{t['muted']}">INCL. PRIVATE</text>
 
   <path d="{sp}" fill="{t['ink_panel']}" stroke="#FF4655" stroke-width="1.5"/>
   <text x="{sx + 20}" y="{sy + 26}" font-family="{FONT_MONO}" font-size="9.5" font-weight="800" letter-spacing="1.8" fill="#FF4655">CODING STREAK</text>
@@ -980,11 +992,13 @@ def gen_trophies(gh: dict[str, Any], t: dict[str, str]) -> str:
     inv_svgs = []
     for (label, val, tier_name, color), (ix, iy) in zip(inv_badges, inv_coords):
         pts = f"{ix - half},{iy} {ix + half},{iy} {ix},{iy + th}"
+        r_uri = rank_icon_uri(tier_name)
         cls = ' class="tri-glow"' if tier_name in ("RADIANT", "IMMORTAL") else ""
         inv_svgs.append(
-            f'<polygon points="{pts}" fill="{t["surface_alt"]}" stroke="{color}" stroke-width="1.3"{cls}/>'
-            f'<text x="{ix}" y="{iy + 24}" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
-            f'<text x="{ix}" y="{iy + 37}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.8" font-weight="800" letter-spacing="0.5" fill="{color}">{esc(label)}</text>'
+            f'<polygon points="{pts}" fill="{t["surface_alt"]}" stroke="{color}" stroke-width="1.4"{cls}/>'
+            f'<image href="{r_uri}" x="{ix - 10}" y="{iy + 5}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>'
+            f'<text x="{ix}" y="{iy + 38}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10.5" font-weight="900" fill="{t["text"]}">{esc(val)}</text>'
+            f'<text x="{ix}" y="{iy + 49}" text-anchor="middle" font-family="{FONT_MONO}" font-size="6.4" font-weight="800" letter-spacing="0.4" fill="{color}">{esc(label)}</text>'
         )
 
     tri_svgs = []
@@ -1199,8 +1213,8 @@ def gen_techstack(t: dict[str, str]) -> str:
 
 
 def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
-    """Valorant Match-History / Map-Select styled horizontal banner for a Featured Project."""
-    w, h = 840, 104
+    """Valorant Match-History / Map-Select banner with 2x retina official map splash art."""
+    w, h = 840, 120
     mode = t["mode"]
     slug = proj["slug"]
     outer = chamfer_path(1, 1, w - 2, h - 2, cut=14)
@@ -1212,29 +1226,25 @@ def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
   <defs>
     <clipPath id="feat-clip-{slug}-{mode}"><path d="{outer}"/></clipPath>
     <linearGradient id="feat-scrim-{slug}-{mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{grad_left}" stop-opacity="0.96"/>
-      <stop offset="52%" stop-color="{grad_left}" stop-opacity="0.82"/>
-      <stop offset="82%" stop-color="{grad_left}" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="{grad_left}" stop-opacity="0.72"/>
+      <stop offset="0%" stop-color="{grad_left}" stop-opacity="0.90"/>
+      <stop offset="46%" stop-color="{grad_left}" stop-opacity="0.68"/>
+      <stop offset="78%" stop-color="{grad_left}" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="{grad_left}" stop-opacity="0.45"/>
     </linearGradient>
   </defs>
   <g clip-path="url(#feat-clip-{slug}-{mode})">
     <image href="{map_uri}" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>
     <rect x="0" y="0" width="{w}" height="{h}" fill="url(#feat-scrim-{slug}-{mode})"/>
-    <!-- Left diagonal accent slash -->
-    <polygon points="0,0 14,0 0,34" fill="{accent}"/>
+    <polygon points="0,0 16,0 0,38" fill="{accent}"/>
     <rect x="0" y="0" width="5" height="{h}" fill="{accent}"/>
 
-    <!-- Top meta: mode + map -->
-    <text x="26" y="27" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1.6" fill="{accent}">{esc(proj['mode'])}  //  {esc(proj['map_label'])}</text>
-    <!-- Project title & description -->
-    <text x="26" y="56" font-family="{FONT_SANS}" font-size="24" font-weight="900" letter-spacing="1.2" fill="#ECE8E1">{esc(proj['name'])}</text>
-    <text x="26" y="76" font-family="{FONT_SANS}" font-size="11.5" fill="#CBD5E1">{esc(proj['desc'])}</text>
-    <text x="26" y="92" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.1" fill="#1CE8D0">{esc(proj['stack'])}</text>
+    <text x="26" y="30" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1.6" fill="{accent}">{esc(proj['mode'])}  //  {esc(proj['map_label'])}</text>
+    <text x="26" y="61" font-family="{FONT_SANS}" font-size="25" font-weight="900" letter-spacing="1.2" fill="#FFFFFF">{esc(proj['name'])}</text>
+    <text x="26" y="83" font-family="{FONT_SANS}" font-size="11.5" fill="#E2E8F0">{esc(proj['desc'])}</text>
+    <text x="26" y="102" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.1" fill="#1CE8D0">{esc(proj['stack'])}</text>
 
-    <!-- Right CTA button -->
-    <rect x="{w - 118}" y="35" width="96" height="34" fill="#0B1218" fill-opacity="0.8" stroke="{accent}" stroke-width="1.4"/>
-    <text x="{w - 70}" y="56" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#ECE8E1">{esc(proj['cta'])}</text>
+    <rect x="{w - 118}" y="43" width="96" height="34" fill="#0B1218" fill-opacity="0.82" stroke="{accent}" stroke-width="1.5"/>
+    <text x="{w - 70}" y="64" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">{esc(proj['cta'])}</text>
   </g>
   <path d="{outer}" fill="none" stroke="{t['border']}" stroke-width="1.3"/>
 </svg>"""
