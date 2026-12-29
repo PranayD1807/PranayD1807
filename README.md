@@ -159,11 +159,31 @@
 
 ### `// FEATURED DEPLOYMENTS`
 
-| Mode | Project | Description | Tech Stack | Link |
-| :--- | :--- | :--- | :--- | :---: |
-| `COMPETITIVE` | **[Mellow Tools](https://mellow-tools.vercel.app/)** | Full-stack productivity toolkit featuring templates, notes, and an admin panel. | Next.js, TypeScript, Tailwind CSS | [Live ↗](https://mellow-tools.vercel.app/) |
-| `SWIFTPLAY` | **[Poketwo-Helper](https://github.com/PranayD1807/Poketwo-Helper)** | Multi-account Discord utility bot handling automated workflows (98k+ messages processed). | Node.js, Express.js | [Repo ↗](https://github.com/PranayD1807/Poketwo-Helper) |
-| `SPIKE RUSH` | **[Commit-Roaster](https://github.com/PranayD1807/Commit-Roaster)** | Fun CLI tool to roast your Git commits. | Go | [Repo ↗](https://github.com/PranayD1807/Commit-Roaster) |
+<div align="center">
+  <a href="https://mellow-tools.vercel.app/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-mellow-tools-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-mellow-tools-light.svg" />
+      <img alt="Mellow Tools — Competitive / Ascent" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-mellow-tools-dark.svg" width="840" />
+    </picture>
+  </a>
+  <br/><br/>
+  <a href="https://github.com/PranayD1807/Poketwo-Helper">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-poketwo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-poketwo-light.svg" />
+      <img alt="Poketwo-Helper — Swiftplay / Bind" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-poketwo-dark.svg" width="840" />
+    </picture>
+  </a>
+  <br/><br/>
+  <a href="https://github.com/PranayD1807/Commit-Roaster">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-commit-roaster-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-commit-roaster-light.svg" />
+      <img alt="Commit-Roaster — Spike Rush / Split" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-commit-roaster-dark.svg" width="840" />
+    </picture>
+  </a>
+</div>
 
 ---
 

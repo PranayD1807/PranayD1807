@@ -68,6 +68,42 @@ ABILITIES: list[dict[str, str]] = [
 ARTICLE_TITLE = "Reliable BLE Scanning in Background/Locked State on Android"
 ARTICLE_SUB = "Overcoming OS restrictions to build robust background BLE scanners."
 
+FEATURED_PROJECTS: list[dict[str, str]] = [
+    {
+        "slug": "mellow-tools",
+        "map": "ascent",
+        "map_label": "ASCENT",
+        "mode": "COMPETITIVE",
+        "accent": "#FF4655",
+        "name": "MELLOW TOOLS",
+        "desc": "Full-stack productivity toolkit with templates, notes, and an admin panel.",
+        "stack": "NEXT.JS  ·  TYPESCRIPT  ·  TAILWIND CSS",
+        "cta": "LIVE ↗",
+    },
+    {
+        "slug": "poketwo",
+        "map": "bind",
+        "map_label": "BIND",
+        "mode": "SWIFTPLAY",
+        "accent": "#1CE8D0",
+        "name": "POKETWO-HELPER",
+        "desc": "Multi-account Discord utility bot automating workflows (98k+ messages processed).",
+        "stack": "NODE.JS  ·  EXPRESS.JS  ·  DISCORD",
+        "cta": "REPO ↗",
+    },
+    {
+        "slug": "commit-roaster",
+        "map": "split",
+        "map_label": "SPLIT",
+        "mode": "SPIKE RUSH",
+        "accent": "#F5C451",
+        "name": "COMMIT-ROASTER",
+        "desc": "Fast, fun CLI tool built to roast your Git commit messages.",
+        "stack": "GO  ·  CLI  ·  GIT",
+        "cta": "REPO ↗",
+    },
+]
+
 TECH_CATEGORIES: list[tuple[str, str, str, list[str]]] = [
     ("01", "MOBILE", "teal", ["Kotlin", "Android", "Flutter", "Dart", "Java"]),
     ("02", "FRONTEND", "accent", ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind", "HTML5", "CSS3"]),
@@ -188,6 +224,10 @@ def rank_icon_uri(rank_name: str) -> str:
 
 def spike_icon_uri() -> str:
     return load_asset_data_uri("spike.png")
+
+
+def map_banner_uri(map_slug: str) -> str:
+    return load_asset_data_uri(f"maps/{map_slug}.png")
 
 
 # ---------------------------------------------------------------------------
@@ -1158,6 +1198,48 @@ def gen_techstack(t: dict[str, str]) -> str:
 # ---------------------------------------------------------------------------
 
 
+def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
+    """Valorant Match-History / Map-Select styled horizontal banner for a Featured Project."""
+    w, h = 840, 104
+    mode = t["mode"]
+    slug = proj["slug"]
+    outer = chamfer_path(1, 1, w - 2, h - 2, cut=14)
+    map_uri = map_banner_uri(proj["map"])
+    accent = proj["accent"]
+    grad_left = "#0B1218" if mode == "dark" else "#0F1923"
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(proj['name'])}">
+  <defs>
+    <clipPath id="feat-clip-{slug}-{mode}"><path d="{outer}"/></clipPath>
+    <linearGradient id="feat-scrim-{slug}-{mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{grad_left}" stop-opacity="0.96"/>
+      <stop offset="52%" stop-color="{grad_left}" stop-opacity="0.82"/>
+      <stop offset="82%" stop-color="{grad_left}" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="{grad_left}" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#feat-clip-{slug}-{mode})">
+    <image href="{map_uri}" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#feat-scrim-{slug}-{mode})"/>
+    <!-- Left diagonal accent slash -->
+    <polygon points="0,0 14,0 0,34" fill="{accent}"/>
+    <rect x="0" y="0" width="5" height="{h}" fill="{accent}"/>
+
+    <!-- Top meta: mode + map -->
+    <text x="26" y="27" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1.6" fill="{accent}">{esc(proj['mode'])}  //  {esc(proj['map_label'])}</text>
+    <!-- Project title & description -->
+    <text x="26" y="56" font-family="{FONT_SANS}" font-size="24" font-weight="900" letter-spacing="1.2" fill="#ECE8E1">{esc(proj['name'])}</text>
+    <text x="26" y="76" font-family="{FONT_SANS}" font-size="11.5" fill="#CBD5E1">{esc(proj['desc'])}</text>
+    <text x="26" y="92" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.1" fill="#1CE8D0">{esc(proj['stack'])}</text>
+
+    <!-- Right CTA button -->
+    <rect x="{w - 118}" y="35" width="96" height="34" fill="#0B1218" fill-opacity="0.8" stroke="{accent}" stroke-width="1.4"/>
+    <text x="{w - 70}" y="56" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#ECE8E1">{esc(proj['cta'])}</text>
+  </g>
+  <path d="{outer}" fill="none" stroke="{t['border']}" stroke-width="1.3"/>
+</svg>"""
+
+
 def gen_article(t: dict[str, str]) -> str:
     w, h = 840, 108
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Patch Notes Medium Article">
@@ -1218,6 +1300,8 @@ def main() -> None:
         write_svg(out_dir, f"quote-{mode}.svg", gen_quote(t))
         write_svg(out_dir, f"techstack-{mode}.svg", gen_techstack(t))
         write_svg(out_dir, f"article-{mode}.svg", gen_article(t))
+        for proj in FEATURED_PROJECTS:
+            write_svg(out_dir, f"featured-{proj['slug']}-{mode}.svg", gen_featured_banner(proj, t))
 
     print(f"Generated {len(list(out_dir.glob('*.svg')))} SVG files in {out_dir}/")
 
