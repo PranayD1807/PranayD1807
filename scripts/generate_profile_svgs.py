@@ -1491,6 +1491,20 @@ def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
 </svg>"""
 
 
+def gen_section_header(title: str, right_tag: str, t: dict[str, str]) -> str:
+    w, h = 840, 32
+    line_x = len(title) * 8.6 + 22
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}">
+  <defs>
+    <style>@keyframes hdrGlow {{ 0%, 100% {{ opacity: 0.55; }} 50% {{ opacity: 1; }} }}</style>
+  </defs>
+  <text x="4" y="20" font-family="{FONT_MONO}" font-size="11" font-weight="800" letter-spacing="2" fill="{t['accent']}">{esc(title)}</text>
+  <line x1="{line_x:.0f}" y1="16" x2="{w - 4 - len(right_tag) * 7.8 - 14:.0f}" y2="16" stroke="{t['border']}" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="4" y="26" width="52" height="2" fill="{t['accent']}" style="animation: hdrGlow 2.8s ease-in-out infinite;"/>
+  <text x="{w - 4}" y="20" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="{t['muted']}">{esc(right_tag)}</text>
+</svg>"""
+
+
 def gen_article(t: dict[str, str]) -> str:
     w, h = 840, 108
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Patch Notes Medium Article">
@@ -1556,6 +1570,9 @@ def main() -> None:
         write_svg(out_dir, f"article-{mode}.svg", gen_article(t))
         for proj in FEATURED_PROJECTS:
             write_svg(out_dir, f"featured-{proj['slug']}-{mode}.svg", gen_featured_banner(proj, t))
+        write_svg(out_dir, f"header-briefing-{mode}.svg", gen_section_header("// BRIEFING", "PROFILE OVERVIEW", t))
+        write_svg(out_dir, f"header-deployments-{mode}.svg", gen_section_header("// FEATURED DEPLOYMENTS", "3 PROJECTS", t))
+        write_svg(out_dir, f"header-grid-{mode}.svg", gen_section_header("// CONTRIBUTION GRID", "SNAKE ANIMATION", t))
 
     print(f"Generated {len(list(out_dir.glob('*.svg')))} SVG files in {out_dir}/")
 

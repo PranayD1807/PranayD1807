@@ -66,7 +66,8 @@ PREVIEW_HTML = """<!doctype html>
       <img class="full" src="abilities-dark.svg?v=__BUST__" alt="Core Skills Loadout" />
     </div>
     <hr />
-    <h3>// BRIEFING</h3>
+    <img class="full" src="header-briefing-dark.svg?v=__BUST__" alt="// BRIEFING" />
+    <div style="height:12px"></div>
     <ul>
       <li><strong>Current Mission:</strong> Junior Software Engineer at <a href="https://vigocare.com/">Vigocare</a> — building high-throughput BLE streams, Android SDKs, and Health-Tech microservices.</li>
       <li><strong>Loadout:</strong> Kotlin, Android, Flutter, Next.js, TypeScript, and MERN stack across mobile and full-stack platforms.</li>
@@ -90,14 +91,16 @@ PREVIEW_HTML = """<!doctype html>
       <img class="full" src="article-dark.svg?v=__BUST__" alt="Featured Medium Article" />
     </a>
     <hr />
-    <h3>// FEATURED DEPLOYMENTS</h3>
+    <img class="full" src="header-deployments-dark.svg?v=__BUST__" alt="// FEATURED DEPLOYMENTS" />
+    <div style="height:14px"></div>
     <a href="https://mellow-tools.vercel.app/" target="_blank"><img class="full" src="featured-mellow-tools-dark.svg?v=__BUST__" alt="Mellow Tools" /></a>
     <div style="height:14px"></div>
     <a href="https://github.com/PranayD1807/Poketwo-Helper" target="_blank"><img class="full" src="featured-poketwo-dark.svg?v=__BUST__" alt="Poketwo-Helper" /></a>
     <div style="height:14px"></div>
     <a href="https://github.com/PranayD1807/Commit-Roaster" target="_blank"><img class="full" src="featured-commit-roaster-dark.svg?v=__BUST__" alt="Commit-Roaster" /></a>
     <hr />
-    <h3>// CONTRIBUTION GRID</h3>
+    <img class="full" src="header-grid-dark.svg?v=__BUST__" alt="// CONTRIBUTION GRID" />
+    <div style="height:14px"></div>
     __SNAKE_BLOCK__
   </div>
 </body>
