@@ -1,29 +1,19 @@
 <div align="center">
 
 <!-- HERO BANNER -->
-<a href="https://github.com/PranayD1807">
-  <img alt="Pranay Dhongade — Agent Profile" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/hero-dark.svg" width="840" />
-</a>
+<a href="https://github.com/PranayD1807"><img alt="Pranay Dhongade — Agent Profile" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/hero-dark.svg" width="840" /></a>
 
 <br/>
 
 <!-- SOCIAL LINKS -->
 <p>
-  <a href="https://linkedin.com/in/pranay-dhongade-8bb91a202">
-    <img alt="LinkedIn" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-linkedin-dark.svg" height="34" />
-  </a>
+  <a href="https://linkedin.com/in/pranay-dhongade-8bb91a202"><img alt="LinkedIn" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-linkedin-dark.svg" height="34" /></a>
   &nbsp;
-  <a href="https://portfolio-2-0-chi-woad.vercel.app/">
-    <img alt="Portfolio" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-portfolio-dark.svg" height="34" />
-  </a>
+  <a href="https://portfolio-2-0-chi-woad.vercel.app/"><img alt="Portfolio" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-portfolio-dark.svg" height="34" /></a>
   &nbsp;
-  <a href="https://instagram.com/pranay.d_mellow">
-    <img alt="Instagram" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-instagram-dark.svg" height="34" />
-  </a>
+  <a href="https://instagram.com/pranay.d_mellow"><img alt="Instagram" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-instagram-dark.svg" height="34" /></a>
   &nbsp;
-  <a href="https://medium.com/@pranaydhongade1234/reliable-ble-scanning-in-background-locked-state-on-android-overcoming-os-restrictions-ccf58a63f34d">
-    <img alt="Medium" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-medium-dark.svg" height="34" />
-  </a>
+  <a href="https://medium.com/@pranaydhongade1234/reliable-ble-scanning-in-background-locked-state-on-android-overcoming-os-restrictions-ccf58a63f34d"><img alt="Medium" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/social-medium-dark.svg" height="34" /></a>
 </p>
 
 <br/>
@@ -66,9 +56,7 @@
 
 <!-- 04. LEETCODE + 05. DAILY DEV QUOTE -->
 <p align="center">
-  <a href="https://leetcode.com/u/Mellow-XD/">
-    <img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="412" align="top" />
-  </a>
+  <a href="https://leetcode.com/u/Mellow-XD/"><img alt="LeetCode Stats" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/leetcode-dark.svg" width="412" align="top" /></a>
   &nbsp;&nbsp;
   <img alt="Daily Dev Quote" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/quote-dark.svg" width="412" align="top" />
 </p>
@@ -81,9 +69,7 @@
 <br/><br/>
 
 <!-- 07. FEATURED MEDIUM ARTICLE -->
-<a href="https://medium.com/@pranaydhongade1234/reliable-ble-scanning-in-background-locked-state-on-android-overcoming-os-restrictions-ccf58a63f34d">
-  <img alt="Featured Medium Article" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/article-dark.svg" width="840" />
-</a>
+<a href="https://medium.com/@pranaydhongade1234/reliable-ble-scanning-in-background-locked-state-on-android-overcoming-os-restrictions-ccf58a63f34d"><img alt="Featured Medium Article" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/article-dark.svg" width="840" /></a>
 
 </div>
 
@@ -95,17 +81,11 @@
 <br/>
 
 <div align="center">
-  <a href="https://mellow-tools.vercel.app/">
-    <img alt="Mellow Tools — Competitive / Ascent" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-mellow-tools-dark.svg" width="840" />
-  </a>
+  <a href="https://mellow-tools.vercel.app/"><img alt="Mellow Tools — Competitive / Ascent" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-mellow-tools-dark.svg" width="840" /></a>
   <br/><br/>
-  <a href="https://github.com/PranayD1807/Poketwo-Helper">
-    <img alt="Poketwo-Helper — Swiftplay / Bind" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-poketwo-dark.svg" width="840" />
-  </a>
+  <a href="https://github.com/PranayD1807/Poketwo-Helper"><img alt="Poketwo-Helper — Swiftplay / Bind" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-poketwo-dark.svg" width="840" /></a>
   <br/><br/>
-  <a href="https://github.com/PranayD1807/Commit-Roaster">
-    <img alt="Commit-Roaster — Spike Rush / Split" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-commit-roaster-dark.svg" width="840" />
-  </a>
+  <a href="https://github.com/PranayD1807/Commit-Roaster"><img alt="Commit-Roaster — Spike Rush / Split" src="https://raw.githubusercontent.com/PranayD1807/PranayD1807/output/featured-commit-roaster-dark.svg" width="840" /></a>
 </div>
 
 ---
