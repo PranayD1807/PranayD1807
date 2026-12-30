@@ -85,7 +85,7 @@ FEATURED_PROJECTS: list[dict[str, str]] = [
         "map": "bind",
         "map_label": "BIND",
         "mode": "SWIFTPLAY",
-        "accent": "#1CE8D0",
+        "accent": "#4FB8A8",
         "name": "POKETWO-HELPER",
         "desc": "Multi-account Discord utility bot automating workflows (98k+ messages processed).",
         "stack": "NODE.JS  ·  EXPRESS.JS  ·  DISCORD",
@@ -96,7 +96,7 @@ FEATURED_PROJECTS: list[dict[str, str]] = [
         "map": "split",
         "map_label": "SPLIT",
         "mode": "SPIKE RUSH",
-        "accent": "#F5C451",
+        "accent": "#E2B86B",
         "name": "COMMIT-ROASTER",
         "desc": "Fast, fun CLI tool built to roast your Git commit messages.",
         "stack": "GO  ·  CLI  ·  GIT",
@@ -149,32 +149,63 @@ LANG_COLORS: dict[str, str] = {
 THEMES: dict[str, dict[str, str]] = {
     "dark": {
         "mode": "dark",
-        "bg": "#0D1117",
-        "surface": "#151C25",
-        "surface_alt": "#1B2430",
-        "header_bg": "#121821",
-        "border": "#273342",
-        "border_soft": "#1D2733",
+        "bg": "#141A20",
+        "surface": "#1D252D",
+        "surface_alt": "#252E38",
+        "header_bg": "#182028",
+        "border": "#36404A",
+        "border_soft": "#28313A",
         "text": "#ECE8E1",
-        "muted": "#94A3B8",
+        "muted": "#A4ADB6",
         "accent": "#FF4655",
-        "teal": "#1CE8D0",
-        "gold": "#F5C451",
-        "silver": "#CBD5E1",
-        "bronze": "#D9926A",
-        "green": "#34D399",
-        "amber": "#FBBF24",
+        "teal": "#4FB8A8",
+        "gold": "#E2B86B",
+        "silver": "#C5CDD4",
+        "bronze": "#C88D6A",
+        "green": "#5CB88A",
+        "amber": "#E0AE5E",
         "red_bar": "#FF4655",
-        "bar_track": "#1F2A37",
-        "ink_panel": "#0F1923",
+        "bar_track": "#2B343E",
+        "ink_panel": "#141A20",
         "ink_text": "#ECE8E1",
-        "key_bg": "#0D1117",
+        "key_bg": "#141A20",
         "key_text": "#ECE8E1",
     },
 }
 
 FONT_SANS = "'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace"
+
+# Pre-computed DIN Condensed Bold SVG path for DISPLAY_NAME ("PRANAY DHONGADE"),
+# cap-height 48px, baseline y=119, origin x=46 — portable with zero font deps.
+DISPLAY_NAME_PATH = (
+    "M49.2 119V71H59.6Q62.4 71 64.5 71.7Q66.7 72.5 68.4 74.4Q70.2 76.3 70.9 78.8Q71.6 81.3 71.6 85.6Q71.6 88.9 71.2 91.1"
+    "Q70.8 93.3 69.6 95.3Q68.2 97.6 65.8 98.9Q63.5 100.3 59.6 100.3H56.1V119ZM56.1 77.5V93.8H59.4Q61.5 93.8 62.7 93.2"
+    "Q63.8 92.6 64.3 91.5Q64.9 90.5 65 89Q65.1 87.5 65.1 85.7Q65.1 84 65 82.5Q64.9 81 64.4 79.8Q63.9 78.7 62.8 78.1"
+    "Q61.7 77.5 59.7 77.5ZM86.2 77.5V92.4H90.1Q91.9 92.4 93 91.9Q94 91.4 94.6 90.5Q95.2 89.5 95.4 88.2Q95.6 86.8 95.6 85"
+    "Q95.6 83.1 95.4 81.8Q95.2 80.4 94.6 79.4Q93.3 77.5 89.7 77.5ZM79.3 119V71H90.3Q102.5 71 102.5 85.1Q102.5 89.3 101.2 92.3"
+    "Q99.8 95.3 96.5 97.1L103.9 119H96.7L90.3 98.5H86.2V119ZM124.5 102.2 121.1 84.8H121L117.6 102.2ZM107.5 119 118.2 71"
+    "H123.9L134.7 119H127.8L125.8 108.7H116.4L114.4 119ZM140.4 119V71H147L157.4 99.9H157.5V71H164.4V119H157.9L147.4 90.1"
+    "H147.2V119ZM187.1 102.2 183.7 84.8H183.5L180.2 102.2ZM170.1 119 180.8 71H186.5L197.2 119H190.4L188.3 108.7H179"
+    "L176.9 119ZM209.6 119V98.7L200.2 71H207.4L213 90.1H213.1L218.6 71H225.9L216.5 98.7V119ZM247.1 119V71H257.3"
+    "Q263.2 71 266.3 74.2Q269.3 77.5 269.3 83.4V105.9Q269.3 112.6 266.1 115.8Q262.8 119 256.7 119ZM254 77.5V112.5H257.1"
+    "Q260 112.5 261.3 111.1Q262.5 109.6 262.5 106.5V83.4Q262.5 80.6 261.3 79Q260.2 77.5 257.1 77.5ZM278.4 119V71H285.3"
+    "V91.6H293.8V71H300.7V119H293.8V97.6H285.3V119ZM309.3 82.3Q309.3 79.4 310.3 77.2Q311.4 75 313 73.5Q314.7 72.1 316.7 71.3"
+    "Q318.8 70.6 320.9 70.6Q323 70.6 325 71.3Q327.1 72.1 328.7 73.5Q330.4 75 331.4 77.2Q332.4 79.4 332.4 82.3V107.7"
+    "Q332.4 110.7 331.4 112.9Q330.4 115 328.7 116.4Q327.1 117.9 325 118.7Q323 119.4 320.9 119.4Q318.8 119.4 316.7 118.7"
+    "Q314.7 117.9 313 116.4Q311.4 115 310.3 112.9Q309.3 110.7 309.3 107.7ZM316.2 107.7Q316.2 110.2 317.6 111.3"
+    "Q319 112.5 320.9 112.5Q322.7 112.5 324.1 111.3Q325.5 110.2 325.5 107.7V82.3Q325.5 79.8 324.1 78.7Q322.7 77.5 320.9 77.5"
+    "Q319 77.5 317.6 78.7Q316.2 79.8 316.2 82.3ZM340.8 119V71H347.4L357.8 99.9H357.9V71H364.8V119H358.3L347.8 90.1"
+    "H347.7V119ZM373.2 82.3Q373.2 79.4 374.2 77.2Q375.2 75 376.9 73.5Q378.5 72.1 380.6 71.3Q382.6 70.6 384.7 70.6"
+    "Q386.8 70.6 388.9 71.3Q390.9 72.1 392.6 73.5Q394.2 75 395.2 77.2Q396.2 79.4 396.2 82.3V84.8H389.4V82.3"
+    "Q389.4 79.8 388 78.7Q386.6 77.5 384.7 77.5Q382.8 77.5 381.4 78.7Q380.1 79.8 380.1 82.3V107.7Q380.1 110.2 381.4 111.3"
+    "Q382.8 112.5 384.7 112.5Q386.6 112.5 388 111.3Q389.4 110.2 389.4 107.7V98.6H383.9V92.6H396.2V107.7Q396.2 110.7 395.2 112.9"
+    "Q394.2 115 392.6 116.4Q390.9 117.9 388.9 118.7Q386.8 119.4 384.7 119.4Q382.6 119.4 380.6 118.7Q378.5 117.9 376.9 116.4"
+    "Q375.2 115 374.2 112.9Q373.2 110.7 373.2 107.7ZM418.8 102.2 415.4 84.8H415.3L411.9 102.2ZM401.8 119 412.5 71H418.3"
+    "L429 119H422.1L420.1 108.7H410.7L408.7 119ZM434.9 119V71H445.1Q451.1 71 454.1 74.2Q457.2 77.5 457.2 83.4V105.9"
+    "Q457.2 112.6 453.9 115.8Q450.7 119 444.5 119ZM441.8 77.5V112.5H445Q447.9 112.5 449.1 111.1Q450.3 109.6 450.3 106.5"
+    "V83.4Q450.3 80.6 449.2 79Q448 77.5 445 77.5ZM466.3 119V71H486.8V77.5H473.1V91.6H485V98H473.1V112.1H486.8V119Z"
+)
 
 # ---------------------------------------------------------------------------
 # Local Valorant Game Assets
@@ -678,9 +709,9 @@ def gen_hero(t: dict[str, str], gh: dict[str, Any] | None = None) -> str:
     <clipPath id="hero-clip-{mode}"><path d="{outer}"/></clipPath>
     <clipPath id="agent-clip-{mode}"><path d="{card_p}"/></clipPath>
     <linearGradient id="agentBg-{mode}" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E2D3D"/>
-      <stop offset="55%" stop-color="#0F1923"/>
-      <stop offset="100%" stop-color="#2D151B"/>
+      <stop offset="0%" stop-color="#252E38"/>
+      <stop offset="55%" stop-color="#141A20"/>
+      <stop offset="100%" stop-color="#2B1B20"/>
     </linearGradient>
     <style>
       @keyframes roleCycle {{
@@ -696,13 +727,14 @@ def gen_hero(t: dict[str, str], gh: dict[str, Any] | None = None) -> str:
       @keyframes float3d {{ 0%, 100% {{ transform: translateY(0px) scale(1); }} 50% {{ transform: translateY(-4px) scale(1.03); }} }}
       @keyframes spinY3d {{ 0%, 100% {{ transform: scaleX(1); }} 50% {{ transform: scaleX(0.32); }} }}
       .radar {{ transform-box: fill-box; transform-origin: center; animation: sweep 7s linear infinite; }}
-      .sentinel-3d {{ transform-box: fill-box; transform-origin: center; animation: float3d 3.6s ease-in-out infinite; }}
+      .sentinel-3d {{ transform-box: fill-box; transform-origin: center; animation: float3d 3.2s cubic-bezier(0.7, 0, 0.3, 1) infinite; }}
       .orbit-3d {{ transform-box: fill-box; transform-origin: center; animation: spinY3d 5s ease-in-out infinite; }}
     </style>
   </defs>
 
   <path d="{outer}" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1.4"/>
   <g clip-path="url(#hero-clip-{mode})">
+    <text x="18" y="256" font-family="{FONT_SANS}" font-size="168" font-weight="900" letter-spacing="10" fill="none" stroke="{t['text']}" stroke-opacity="0.06" stroke-width="2">{esc(role_name)}</text>
     <rect x="0" y="0" width="8" height="{h}" fill="{t['accent']}"/>
     <polygon points="480,0 590,0 440,{h} 330,{h}" fill="{t['accent']}" opacity="{'0.04' if is_light else '0.06'}"/>
     <line x1="48" y1="62" x2="540" y2="62" stroke="{t['border_soft']}" stroke-width="1"/>
@@ -713,7 +745,7 @@ def gen_hero(t: dict[str, str], gh: dict[str, Any] | None = None) -> str:
   <text x="64" y="44" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="{t['accent']}">SOFTWARE ENGINEER  //  {esc(CALLSIGN)}</text>
   <text x="328" y="44" font-family="{FONT_MONO}" font-size="10" font-weight="600" letter-spacing="1.4" fill="{t['muted']}">ACTIVE · BUILDING</text>
 
-  <text x="46" y="114" font-family="{FONT_SANS}" font-size="44" font-weight="900" letter-spacing="1.8" fill="{t['text']}">{esc(DISPLAY_NAME)}</text>
+  <path d="{DISPLAY_NAME_PATH}" fill="{t['text']}"/>
   <rect x="48" y="128" width="128" height="4" fill="{t['accent']}"/>
   <rect x="184" y="128" width="32" height="4" fill="{t['teal']}"/>
   <text x="48" y="150" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" letter-spacing="2" fill="{t['muted']}">ANDROID &amp; FULL-STACK  ·  VIGOCARE</text>
@@ -726,20 +758,20 @@ def gen_hero(t: dict[str, str], gh: dict[str, Any] | None = None) -> str:
   <path d="{card_p}" fill="url(#agentBg-{mode})" stroke="{t['accent']}" stroke-width="1.6"/>
   <g clip-path="url(#agent-clip-{mode})">
     <g transform="translate({inner_cx}, {inner_cy})">
-      <circle r="72" fill="none" stroke="#1CE8D0" stroke-width="0.9" opacity="0.22"/>
-      <circle r="50" fill="none" stroke="#FF4655" stroke-width="1" stroke-dasharray="6 5" opacity="0.4"/>
-      <path d="M 0,0 L 0,-72 A 72,72 0 0 1 51,-51 Z" fill="#1CE8D0" opacity="0.13" class="radar"/>
+      <circle r="72" fill="none" stroke="{t['teal']}" stroke-width="0.9" opacity="0.24"/>
+      <circle r="50" fill="none" stroke="{t['accent']}" stroke-width="1" stroke-dasharray="6 5" opacity="0.4"/>
+      <path d="M 0,0 L 0,-72 A 72,72 0 0 1 51,-51 Z" fill="{t['teal']}" opacity="0.14" class="radar"/>
     </g>
-    <rect x="{cx}" y="{cy}" width="{strip_w}" height="{ch}" fill="#FF4655"/>
+    <rect x="{cx}" y="{cy}" width="{strip_w}" height="{ch}" fill="{t['accent']}"/>
     <text x="{cx + strip_w / 2}" y="{cy + ch / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 {cx + strip_w / 2} {cy + ch / 2})" font-family="{FONT_MONO}" font-size="11" font-weight="900" letter-spacing="3.6" fill="#FFFFFF">{esc(CALLSIGN)} // {AGENT_NO}</text>
 
     <g transform="translate({inner_cx}, {inner_cy})">
       <!-- 3D Isometric Mastery orbital ring -->
       <g transform="scale(1, 0.42) translate(0, 44)">
-        <circle r="44" fill="none" stroke="#F5C451" stroke-width="1.4" stroke-dasharray="8 6" class="orbit-3d" opacity="0.7"/>
+        <circle r="44" fill="none" stroke="{t['gold']}" stroke-width="1.4" stroke-dasharray="8 6" class="orbit-3d" opacity="0.72"/>
       </g>
-      <circle r="44" fill="#FF4655" opacity="0.08"/>
-      <circle r="38" fill="none" stroke="#1CE8D0" stroke-width="1" opacity="0.45"/>
+      <circle r="44" fill="{t['accent']}" opacity="0.08"/>
+      <circle r="38" fill="none" stroke="{t['teal']}" stroke-width="1" opacity="0.48"/>
       <g class="sentinel-3d">
         <image href="{role_icon_uri(role_name)}" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
       </g>
@@ -747,15 +779,15 @@ def gen_hero(t: dict[str, str], gh: dict[str, Any] | None = None) -> str:
 
     <!-- Subtle badge (top right of Agent Card) -->
     <g transform="translate({cx + cw - 58}, {cy + 12})">
-      <rect x="0" y="0" width="46" height="15" fill="#0B1218" stroke="#F5C451" stroke-width="1"/>
-      <text x="23" y="10.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="900" fill="#F5C451">VERIFIED</text>
+      <rect x="0" y="0" width="46" height="15" fill="{t['bg']}" stroke="{t['gold']}" stroke-width="1"/>
+      <text x="23" y="10.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8" font-weight="900" fill="{t['gold']}">VERIFIED</text>
     </g>
 
-    <rect x="{cx + strip_w}" y="{cy}" width="{cw - strip_w}" height="2" fill="#1CE8D0" opacity="0.8" style="animation: scanBar 4.5s ease-in-out infinite;"/>
+    <rect x="{cx + strip_w}" y="{cy}" width="{cw - strip_w}" height="2" fill="{t['teal']}" opacity="0.8" style="animation: scanBar 4.5s ease-in-out infinite;"/>
 
-    <rect x="{cx + strip_w}" y="{cy + ch - 44}" width="{cw - strip_w}" height="44" fill="#0B1218" opacity="0.94"/>
-    <text x="{inner_cx}" y="{cy + ch - 23}" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="2.2" fill="#ECE8E1">{esc(CALLSIGN)}</text>
-    <text x="{inner_cx}" y="{cy + ch - 9}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.2" font-weight="700" letter-spacing="1.4" fill="#1CE8D0">{esc(role_name)}</text>
+    <rect x="{cx + strip_w}" y="{cy + ch - 44}" width="{cw - strip_w}" height="44" fill="{t['bg']}" opacity="0.94"/>
+    <text x="{inner_cx}" y="{cy + ch - 23}" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" font-weight="900" letter-spacing="2.2" fill="{t['text']}">{esc(CALLSIGN)}</text>
+    <text x="{inner_cx}" y="{cy + ch - 9}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.2" font-weight="700" letter-spacing="1.4" fill="{t['teal']}">{esc(role_name)}</text>
   </g>
 </svg>"""
 
@@ -800,7 +832,7 @@ def gen_abilities(t: dict[str, str]) -> str:
 
         icon_cls = ' class="ult-pulse"' if is_ult else ""
         slots.append(
-            f'<g style="animation: abFade 0.55s ease-out {i * 0.09:.2f}s both;">'
+            f'<g style="animation: abFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) {i * 0.07:.2f}s both;">'
             f'<path d="{cp}" fill="{t["surface"]}" stroke="{t["border"]}" stroke-width="1.2"/>'
             f'<rect x="{x}" y="{y}" width="{card_w - 12}" height="3" fill="{accent}" opacity="0.9"/>'
             f'<path d="{kp}" fill="{t["key_bg"]}"/>'
@@ -982,7 +1014,7 @@ def gen_stats(gh: dict[str, Any], t: dict[str, str]) -> str:
         86% {{ transform: scale(1.22); opacity: 0; }}
         100% {{ opacity: 0; }}
       }}
-      .tier-halo {{ transform-box: fill-box; transform-origin: center; animation: haloBreathe 3s ease-in-out infinite; }}
+      .tier-halo {{ transform-box: fill-box; transform-origin: center; animation: haloBreathe 2.6s cubic-bezier(0.7, 0, 0.3, 1) infinite; }}
       .tri-rim {{ animation: triPulse 3s ease-in-out infinite; }}
       .spike-float {{ transform-box: fill-box; transform-origin: center; animation: spikeFloat 3s ease-in-out infinite; }}
       .det-wave-1 {{ transform-box: fill-box; transform-origin: center; animation: detWave1 6s ease-out infinite; }}
@@ -1475,16 +1507,17 @@ def gen_featured_banner(proj: dict[str, str], t: dict[str, str]) -> str:
   <g clip-path="url(#feat-clip-{slug}-{mode})">
     <image href="{map_uri}" x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>
     <rect x="0" y="0" width="{w}" height="{h}" fill="url(#feat-scrim-{slug}-{mode})"/>
+    <text x="{w - 30}" y="118" text-anchor="end" font-family="{FONT_SANS}" font-size="126" font-weight="900" letter-spacing="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="1.6">{esc(proj['map_label'])}</text>
     <polygon points="0,0 120,0 60,{h} -60,{h}" fill="#FFFFFF" style="animation: sheen 7s ease-in-out infinite;"/>
     <polygon points="0,0 16,0 0,38" fill="{accent}"/>
     <rect x="0" y="0" width="5" height="{h}" fill="{accent}"/>
 
     <text x="26" y="30" font-family="{FONT_MONO}" font-size="9.5" font-weight="900" letter-spacing="1.6" fill="{accent}">{esc(proj['mode'])}  //  {esc(proj['map_label'])}</text>
     <text x="26" y="61" font-family="{FONT_SANS}" font-size="25" font-weight="900" letter-spacing="1.2" fill="#FFFFFF">{esc(proj['name'])}</text>
-    <text x="26" y="83" font-family="{FONT_SANS}" font-size="11.5" fill="#E2E8F0">{esc(proj['desc'])}</text>
-    <text x="26" y="102" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.1" fill="#1CE8D0">{esc(proj['stack'])}</text>
+    <text x="26" y="83" font-family="{FONT_SANS}" font-size="11.5" fill="{t['text']}" opacity="0.88">{esc(proj['desc'])}</text>
+    <text x="26" y="102" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1.1" fill="{t['teal']}">{esc(proj['stack'])}</text>
 
-    <rect x="{w - 118}" y="43" width="96" height="34" fill="#0B1218" fill-opacity="0.82" stroke="{accent}" stroke-width="1.5" style="animation: featCta 2.6s ease-in-out infinite;"/>
+    <rect x="{w - 118}" y="43" width="96" height="34" fill="{t['bg']}" fill-opacity="0.84" stroke="{accent}" stroke-width="1.5" style="animation: featCta 2.6s ease-in-out infinite;"/>
     <text x="{w - 70}" y="64" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">{esc(proj['cta'])}</text>
   </g>
   <path d="{outer}" fill="none" stroke="{t['border']}" stroke-width="1.3"/>
@@ -1523,11 +1556,11 @@ def gen_article(t: dict[str, str]) -> str:
     <text x="20" y="64" font-family="{FONT_SANS}" font-size="22" font-weight="900" fill="#FFFFFF">BLOG</text>
     <text x="20" y="84" font-family="{FONT_MONO}" font-size="9" font-weight="700" letter-spacing="1" fill="#FCECEE">MEDIUM ↗</text>
 
-    <text x="148" y="44" font-family="{FONT_SANS}" font-size="17" font-weight="900" fill="#ECE8E1">{esc(ARTICLE_TITLE)}</text>
-    <text x="148" y="70" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="#94A3B8">{esc(ARTICLE_SUB)}</text>
+    <text x="148" y="44" font-family="{FONT_SANS}" font-size="17" font-weight="900" fill="{t['text']}">{esc(ARTICLE_TITLE)}</text>
+    <text x="148" y="70" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="{t['muted']}">{esc(ARTICLE_SUB)}</text>
 
-    <rect x="{w - 138}" y="36" width="114" height="36" fill="none" stroke="#1CE8D0" stroke-width="1.5" style="animation: ctaPulse 2.4s ease-in-out infinite;"/>
-    <text x="{w - 81}" y="58" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#1CE8D0">READ ↗</text>
+    <rect x="{w - 138}" y="36" width="114" height="36" fill="none" stroke="{t['teal']}" stroke-width="1.5" style="animation: ctaPulse 2.4s ease-in-out infinite;"/>
+    <text x="{w - 81}" y="58" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="{t['teal']}">READ ↗</text>
   </g>
 </svg>"""
 
