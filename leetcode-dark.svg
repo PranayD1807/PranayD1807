@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="232" viewBox="0 0 412 232" role="img" aria-label="LeetCode Stats">
+  <defs>
+    <style>
+      @keyframes rngArc { from { stroke-dashoffset: 289.0; } to { stroke-dashoffset: 256.3; } }
+      @keyframes rngBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes aimSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes targetPulse { 0%, 100% { opacity: 0.08; transform: scale(0.92); } 50% { opacity: 0.22; transform: scale(1.06); } }
+      .rng-arc { animation: rngArc 1.3s ease-out forwards; }
+      .aim-spin { transform-box: fill-box; transform-origin: center; animation: aimSpin 18s linear infinite; }
+      .target-pulse { transform-box: fill-box; transform-origin: center; animation: targetPulse 3.2s ease-in-out infinite; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="410" height="230" fill="#1D252D" stroke="#36404A" stroke-width="1.2"/>
+  <rect x="1" y="1" width="410" height="3" fill="#4FB8A8"/>
+  <text x="20" y="28" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="800" letter-spacing="1.8" fill="#4FB8A8">// LEETCODE</text>
+  <text x="392" y="28" text-anchor="end" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" font-weight="700" fill="#A4ADB6">LC/Mellow-XD · #252.9k</text>
+
+  <g transform="translate(92, 134)">
+    <circle r="34" fill="#4FB8A8" class="target-pulse"/>
+    <circle r="60" fill="none" stroke="#28313A" stroke-width="1"/>
+    <circle r="46" fill="none" stroke="#2B343E" stroke-width="8"/>
+    <circle r="46" fill="none" stroke="#4FB8A8" stroke-width="8" stroke-dasharray="289.0" stroke-dashoffset="256.3" transform="rotate(-90)" class="rng-arc"/>
+    <circle r="32" fill="none" stroke="#FF4655" stroke-width="1" stroke-dasharray="3 4" opacity="0.7" class="aim-spin"/>
+    <line x1="-66" y1="0" x2="-52" y2="0" stroke="#FF4655" stroke-width="1.2"/>
+    <line x1="52" y1="0" x2="66" y2="0" stroke="#FF4655" stroke-width="1.2"/>
+    <line x1="0" y1="-66" x2="0" y2="-52" stroke="#FF4655" stroke-width="1.2"/>
+    <line x1="0" y1="52" x2="0" y2="66" stroke="#FF4655" stroke-width="1.2"/>
+    <text y="6" text-anchor="middle" font-family="'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="900" fill="#ECE8E1">470</text>
+    <text y="22" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="8.5" font-weight="700" letter-spacing="1" fill="#A4ADB6">SOLVED</text>
+  </g>
+  <text x="184" y="64" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9" font-weight="700" letter-spacing="1" fill="#A4ADB6">PROBLEM SOLVING</text>
+  <text x="184" y="92" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="800" fill="#5CB88A">EASY</text><text x="384" y="92" text-anchor="end" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="800" fill="#ECE8E1">171<tspan fill="#A4ADB6">/983</tspan></text><rect x="184" y="100" width="200" height="7" fill="#2B343E"/><rect x="184" y="100" width="34.8" height="7" fill="#5CB88A" style="transform-box: fill-box; transform-origin: left center; animation: rngBar 1s ease-out 0.00s both;"/><text x="184" y="136" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="800" fill="#E0AE5E">MEDIUM</text><text x="384" y="136" text-anchor="end" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="800" fill="#ECE8E1">262<tspan fill="#A4ADB6">/2168</tspan></text><rect x="184" y="144" width="200" height="7" fill="#2B343E"/><rect x="184" y="144" width="24.2" height="7" fill="#E0AE5E" style="transform-box: fill-box; transform-origin: left center; animation: rngBar 1s ease-out 0.14s both;"/><text x="184" y="180" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="800" fill="#FF4655">HARD</text><text x="384" y="180" text-anchor="end" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="800" fill="#ECE8E1">37<tspan fill="#A4ADB6">/1006</tspan></text><rect x="184" y="188" width="200" height="7" fill="#2B343E"/><rect x="184" y="188" width="7.4" height="7" fill="#FF4655" style="transform-box: fill-box; transform-origin: left center; animation: rngBar 1s ease-out 0.28s both;"/>
+</svg>

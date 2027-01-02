@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="108" viewBox="0 0 840 108" role="img" aria-label="Patch Notes Medium Article">
+  <defs>
+    <clipPath id="art-clip-dark"><rect x="0" y="0" width="840" height="108"/></clipPath>
+    <style>
+      @keyframes ctaPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+      @keyframes artSheen { 0% { transform: translateX(-200px); opacity: 0; } 20%, 80% { opacity: 0.12; } 100% { transform: translateX(1020px); opacity: 0; } }
+    </style>
+  </defs>
+  <g clip-path="url(#art-clip-dark)">
+    <rect x="0" y="0" width="840" height="108" fill="#141A20"/>
+    <polygon points="0,0 132,0 100,108 0,108" fill="#FF4655"/>
+    <polygon points="0,0 110,0 55,108 -55,108" fill="#FFFFFF" style="animation: artSheen 8s ease-in-out infinite;"/>
+    <text x="20" y="42" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="900" letter-spacing="1.5" fill="#FFFFFF">TECH</text>
+    <text x="20" y="64" font-family="'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">BLOG</text>
+    <text x="20" y="84" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9" font-weight="700" letter-spacing="1" fill="#FCECEE">MEDIUM ↗</text>
+
+    <text x="148" y="44" font-family="'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="900" fill="#ECE8E1">Reliable BLE Scanning in Background/Locked State on Android</text>
+    <text x="148" y="70" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" fill="#A4ADB6">Overcoming OS restrictions to build robust background BLE scanners.</text>
+
+    <rect x="702" y="36" width="114" height="36" fill="none" stroke="#4FB8A8" stroke-width="1.5" style="animation: ctaPulse 2.4s ease-in-out infinite;"/>
+    <text x="759" y="58" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="800" letter-spacing="1.2" fill="#4FB8A8">READ ↗</text>
+  </g>
+</svg>
